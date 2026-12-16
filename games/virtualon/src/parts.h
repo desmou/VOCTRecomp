@@ -5,5 +5,6 @@
 namespace virtualon {
 
 void RegisterControls(); // controls.cpp
+void RegisterRumble();   // rumble.cpp
 
 } // namespace virtualon

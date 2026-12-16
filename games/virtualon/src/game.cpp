@@ -24,6 +24,13 @@ void CountFrame() {
 } // namespace
 
 void RegisterGame() {
+    // (The toolkit calls this again for a game that lifts no routines. The parts below chain their own Game::frame
+    // after the one before: a second round would link them in a ring.)
+    static bool registered = false;
+    if (registered) {
+        return;
+    }
+    registered = true;
     if (const char *every = std::getenv("VOCT_FRAME_PROGRESS")) {
         g_every = std::strtoull(every, nullptr, 10);
         if (g_every > 0) {
@@ -31,6 +38,7 @@ void RegisterGame() {
         }
     }
     virtualon::RegisterControls(); // (after the line above: it runs that Game::frame too)
+    virtualon::RegisterRumble();   // (and this the two before it)
 }
 
 } // namespace satrecomp
