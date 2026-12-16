@@ -1,0 +1,27 @@
+# made from the game: never committed
+build/
+work/
+disc/
+*.cue
+*.bin
+*.chd
+*.iso
+*.img
+*.ccd
+*.mds
+*.mdf
+
+# developer-local settings (where the disc image is)
+local.mk
+
+# what running the tools leaves behind
+__pycache__/
+.DS_Store
+# the reference emulator the toolkit's make setup fetches
+satrecomp/third_party/
+
+# the Windows launcher, as launcher/package.py builds it
+dist/
+
+# a launcher update key's private half, wherever it is put
+*.key
