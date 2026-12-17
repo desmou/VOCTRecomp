@@ -2,7 +2,7 @@
 // Virtual On Cyber Troopers Recomp's Windows launcher: one program that carries the port's sources, has the game built
 // from the player's own disc on their PC (scripts/prepare_windows.ps1), and starts it. Nothing of the game is in it.
 //
-// Everything it writes is in one folder: Data beside the program (Portable), %LOCALAPPDATA%\Virtual On: Cyber Troopers
+// Everything it writes is in one folder: Data beside the program (Portable), %LOCALAPPDATA%\Virtual On Cyber Troopers
 // Recomp for the program installed for this Windows user (Standard: WindowsInstall.h), or the folder RecompLauncher
 // names. A new launcher with no Data beside it asks which on its Home page.
 //

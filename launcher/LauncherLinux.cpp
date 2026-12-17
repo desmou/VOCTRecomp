@@ -3,7 +3,7 @@
 // the player's own disc on their PC (scripts/prepare_linux.sh), and starts it. Nothing of the game is in it. It does
 // what the Windows launcher (LauncherWin.cpp) does, in the same window, and keeps the same files:
 //
-// Everything it writes is in one folder: Data beside the program (Portable), ~/.local/share/Virtual On: Cyber Troopers
+// Everything it writes is in one folder: Data beside the program (Portable), ~/.local/share/Virtual On Cyber Troopers
 // Recomp for the program installed for this user (~/.local/bin/virtual-on-cyber-troopers-recomp: LinuxBundle.h), or the
 // folder RecompLauncher names. A new launcher with no Data beside it asks which on its Home page.
 //
