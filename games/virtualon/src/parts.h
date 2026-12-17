@@ -7,6 +7,7 @@ namespace virtualon {
 void RegisterControls();   // controls.cpp
 void RegisterRumble();     // rumble.cpp
 void RegisterWidescreen(); // widescreen.cpp
+void RegisterMotion();     // motion.cpp (a test only)
 void RegisterSongs();      // soundtrack.cpp
 
 // Which of the game's programs is loaded (virtualon.h, kProgramProbe); game.cpp

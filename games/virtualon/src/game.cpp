@@ -57,6 +57,7 @@ void RegisterGame() {
     virtualon::RegisterControls(); // (after the line above: it runs that Game::frame too)
     virtualon::RegisterRumble();   // (and this the two before it)
     virtualon::RegisterWidescreen();
+    virtualon::RegisterMotion();
     virtualon::RegisterSongs();
 }
 

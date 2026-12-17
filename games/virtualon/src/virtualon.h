@@ -67,6 +67,27 @@ constexpr uint64_t kPolygonShownHash = 0xDCA44B0CB988E0E2ull;
 constexpr uint64_t kPolygonShownVersusHash = 0x8648B46BD73DC99Bull;
 constexpr uint32_t kPolygonShownFar = 0x40, kPolygonShownView = 0x44; // (from the routine's start)
 
+// The second CPU draws what the main CPU asks of it, one thing at a time: it waits for the main CPU's signal (an
+// input capture of its timer) and calls the routine whose address is at kSlaveRequest, with r4 the long after it.
+// A picture starts with kPictureStart (the depth table cleared), then kDrawObject for each thing, r4 = the
+// request's own data (the thing's matrix, +0, a pointer to the matrix copied in after it; its model, +4).
+// kLoadMatrix (r4: the matrix, 12 longs: three rows of three turns and a place, 16.16) makes it the one the
+// corners are turned and moved by (kMatrixNow, in the order the second CPU uses: the rows backwards, turns as
+// words of the long shifted down 8, places as longs). The matrices are the view of each thing with the camera's
+// already in it. The game runs at 30 a second, every robot and shot moving once a picture (the robots' records
+// change every other frame), and draws one picture each time. (Only motion.cpp's test uses these.)
+constexpr uint32_t kSlaveRequest = 0x060D3200;
+constexpr uint32_t kPictureStart = 0x060D6278;
+constexpr uint32_t kPictureStartSize = 0x20;
+constexpr uint64_t kPictureStartHash = 0x62C2EF34C94EDD89ull;
+constexpr uint32_t kDrawObject = 0x060D64E8;
+constexpr uint32_t kDrawObjectSize = 0x14;
+constexpr uint64_t kDrawObjectHash = 0x2C890EFB64276AB1ull;
+constexpr uint32_t kLoadMatrix = 0x060D622C;
+constexpr uint32_t kLoadMatrixSize = 0x4C;
+constexpr uint64_t kLoadMatrixHash = 0x195BD32570EC9A79ull;
+constexpr uint32_t kMatrixNow = 0x060D5AD8;
+
 // --- The screen ----------------------------------------------------------------------------------------------
 //
 // The arcade program keeps the VDP2's registers in work RAM and copies them to the VDP2 by DMA in each vertical
