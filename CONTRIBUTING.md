@@ -33,13 +33,16 @@ The game cannot run in CI, which has no disc. On your own computer, with your di
 
 ```sh
 python tools/dev.py check 21400 games/virtualon/movies/attract_arcade_versus.txt
+python tools/dev.py check 59000 games/virtualon/movies/arcade_to_the_ending.txt
 # or: make check FRAMES=21400 MOVIE=games/virtualon/movies/attract_arcade_versus.txt
 ```
 
-It must say OK twice: the interpreter and the translated code give the same state for every frame,
-and two runs are alike. The recording is 21,400 frames long (power on, the attract, the options, two
-arcade fights, a continue and a versus fight); a change to what happens past the title is checked with
-all of it.
+Each must say OK twice: the interpreter and the translated code give the same state for every frame,
+and two runs are alike. The first recording is the one the player's setup plays, 21,400 frames (power
+on, the attract, the options, two arcade fights, a continue and a versus fight). The second, 59,000
+frames, is played by the checks alone: the arcade mode at time limit 60, all ten fights (VR.JAGUARANDI's
+among them, VR.Z-GRADT's last), the ending, the name entry and the attract after a game. A change to what
+happens past the title is checked with all of both.
 
 ## License
 
