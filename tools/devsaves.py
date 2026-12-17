@@ -8,7 +8,8 @@
                                                       ARGS go to the game (--widescreen, --fullscreen, ...)
   python tools/devsaves.py slots FOLDER NAME [...]    copy up to nine into the game's save state slots in
                                                       FOLDER (where the game's backup.bin is; the launcher's
-                                                      is Data/saves): F6 and F7 choose a slot, F9 loads it
+                                                      is Data/saves): F6 and F7 choose a slot, F9 loads it.
+                                                      A folder with no backup.bin is given the recording's
   python tools/devsaves.py saves [FOLDER]             make the game's own save file, with the first screen's
                                                       question answered (--twin: TWIN STICK for player 1,
                                                       or the control pad), and copy it to FOLDER
@@ -23,6 +24,11 @@ game itself in a run with no window: the input recordings in games/virtualon/mov
 where each stage's music starts (READY), or to the screen named. They replay the same every time (the
 checks say so), so nothing in the game's memory has to be set by hand. The arcade stages come from the
 second recording, which plays at time limit 60, match count 1 and enemy level easy, with VR.TEMJIN.
+
+A save state holds the machine but not the backup memory, where the game made its save file at power on.
+Loaded beside a save file without it, the game says "The file could not be saved successfully" at its next
+save (the name entry, the options). So each recording's run keeps its save file too
+(attract_arcade_versus.backup.bin, arcade_to_the_ending.backup.bin), and play gives the game a copy of it.
 
 The files are made from the game, so they are kept in work/ (never committed): work/virtualon/devsaves/.
 A state is promised only for the build that wrote it. When one is refused, make them again (--force).
@@ -90,6 +96,10 @@ class Kit:
     def path(self, name):
         return os.path.join(OUT, name + ".state")
 
+    # The save file of the run a save came from (one for each recording)
+    def backup(self, name):
+        return os.path.join(OUT, os.path.splitext(os.path.basename(BY_NAME[name][2]))[0] + ".backup.bin")
+
     # A run of the game with no window, in a scratch folder of its own (so no save of the player's is read
     # or written): the recording played for `frames`, with `extra` given to the game
     def run(self, scratch, frames, movie, extra=()):
@@ -118,6 +128,7 @@ class Kit:
                     if not os.path.exists(made):
                         stop("the game wrote no state for %s" % save[0])
                     shutil.move(made, self.path(save[0]))
+                shutil.move(os.path.join(scratch, "backup.bin"), self.backup(wanted[0][0]))
 
     # The game's own save file, as the game writes it once the first screen is answered
     def saves(self, target, twin):
@@ -151,7 +162,7 @@ def check(names):
 
 def make(kit, names, force=False):
     check(names)
-    todo = [name for name in names if force or not os.path.exists(kit.path(name))]
+    todo = [name for name in names if force or not os.path.exists(kit.path(name)) or not os.path.exists(kit.backup(name))]
     if todo:
         kit.make(todo)
     return [kit.path(name) for name in names]
@@ -169,6 +180,9 @@ def slots(kit, folder, names):
     with open(os.path.join(folder, "devsaves-slots.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
+    if not os.path.exists(os.path.join(folder, "backup.bin")):
+        shutil.copyfile(kit.backup(names[0]), os.path.join(folder, "backup.bin"))
+        say("there was no save file in the folder: it has the recording's now")
     say("in the game: F6 and F7 choose the slot, F9 loads it (or the menu that Esc opens)")
 
 
@@ -220,7 +234,8 @@ def main():
         if len(args.rest) != 1:
             stop("play takes one name")
         state = make(kit, args.rest)[0]
-        backup = os.path.join(ROOT, "work", dev.GAME, "backup.bin")
+        backup = os.path.join(OUT, "play-backup.bin")  # (a copy: what the game saves while playing is not kept)
+        shutil.copyfile(kit.backup(args.rest[0]), backup)
         sys.exit(subprocess.run([kit.exe, "--disc", kit.disc, "--backup", backup, "--state-load", "0:" + state, *extra],
                                 cwd=ROOT).returncode)
     elif args.command == "slots":
