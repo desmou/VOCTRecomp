@@ -1,6 +1,6 @@
 # Played by the checks alone (not by the player's setup): power on with nothing in port 2 and no save, player 1
 # alone on a control pad. Options: time limit 60, match count 1, enemy level easy. Arcade with VR.TEMJIN to the
-# end: VR.TEMJIN, VR.VIPER II, VR.DORKAS, VR.BELGDOR (won on time), VR.DAL-BAS-DOW, then VR.JAGUARANDI, who
+# end: VR.TEMJIN, VR.VIPER II, VR.DORKAS, VR.BELGDOR (won on time), VR.BAL-BAS-BOW, then VR.JAGUARANDI, who
 # comes after the fifth stage only when the stages have taken more than 35 seconds on average (so not at time
 # limit 30), VR.APHARMD, VR.FEI-YEN and VR.RAIDEN in space, and VR.Z-GRADT destroyed at frame 41911. Then the
 # ending with the staff credits, the name entry left to run out, GAME OVER, the title and the attract after a
