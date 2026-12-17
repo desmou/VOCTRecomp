@@ -21,7 +21,7 @@
     "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "Virtual-On-Cyber-Troopers-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/34bf42670073d57f/MK-81042/ready"]
+    "done": ["{data}/Installations/524f577523546fe1/MK-81042/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
