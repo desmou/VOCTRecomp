@@ -21,17 +21,27 @@ the same maintainer) from 2026-12-14, and for this project from 2026-12-16, all 
   not counted as left undone; widescreen for a 3D view drawn inside a user clipping rectangle; smooth
   motion drawn by the game itself (the frames that made a picture run again from a copy of the machine,
   with the game's camera part of the way); and an FPS counter on the Display page;
-- for this game: the backup library's directory call on a device that is not there; the CD drive's buffer
-  partitions, the selector's filters and sectors put into the buffer by the host; CD music from a play of
-  audio tracks, and the sector lengths for getting and putting sectors; port 2 empty while nobody plays
-  player 2, and a gamepad read as the Twin Stick for a game that asks for one; and, in translated code, a
-  yield asked for in a branch's delay slot kept pending, as in the interpreter.
+- for this game, on the toolkit's branch `voct`:
+  - `faea54b`: the backup library's directory call finds no files on a device that is not there;
+  - `3149727`: the CD drive's buffer partitions, the selector's filters, and sectors put into the buffer
+    by the host;
+  - `b4af508`: port 2 empty while nobody plays player 2, and a gamepad read as the Twin Stick for a game
+    that asks for one;
+  - `84549b8`: CD music from a play of audio tracks, and the sector lengths for getting and putting
+    sectors;
+  - `7733b2e`: in translated code, a yield asked for in a branch's delay slot kept pending, as in the
+    interpreter;
+  - `2d82b1d`: the native BIOS's clock change drops an input capture left from before it;
+  - `cc802b6`: mesh as transparency, on the Display page, for every game (the GPU renderer's VDP1
+    framebuffers gain a second channel; two shaders changed, their SPIR-V made with glslang 15.1.0 and
+    their Metal text with SPIRV-Cross 2021.01, both from Ubuntu 24.04's packages);
+  - `4276edb`: player 1's keyboard as the Twin Stick too.
 
 Everything the toolkit itself includes or downloads when building (SDL 3, Dear ImGui, libchdr, the
-Inter font and others) is listed, with its license, in
-[satrecomp/THIRD_PARTY_NOTICES.md](satrecomp/THIRD_PARTY_NOTICES.md) and
-[satrecomp/recomp-common/THIRD_PARTY_NOTICES.md](satrecomp/recomp-common/THIRD_PARTY_NOTICES.md).
-A program given out as a binary must carry those licenses.
+Inter font and others) is listed, with its license, in the toolkit's own `THIRD_PARTY_NOTICES.md`,
+which its copy in `satrecomp/` leaves out: [satrecomp's](https://github.com/tmcleroy/satrecomp/blob/main/THIRD_PARTY_NOTICES.md),
+and the one in [recomp-common](https://github.com/tmcleroy/recomp-common)'s repository that it points
+to. A program given out as a binary must carry those licenses.
 
 The launchers in `launcher/`, and the setup in `scripts/` (`build_game.py`, `prepare_windows.ps1` and
 `prepare_linux.sh`), are adapted from Shining the Holy Ark Recomp's, which were adapted from Mega Man 8
@@ -40,8 +50,8 @@ in turn adapted from those of
 [Command Mission Recomp](https://github.com/desmou/MMXCMRecomp) (GPL-3.0-only, the same maintainer).
 The Windows launcher has zlib linked into it (the zlib license). It also carries the updater,
 [WinSparkle](https://github.com/vslavik/winsparkle) 0.9.4's `WinSparkle.dll` (MIT license, with expat, MIT
-license), which `launcher/package.py` downloads pinned by its SHA-256; once updates are turned on, the
-launcher writes it, with both licenses, into `Data/Updater/`. The build tools a player's setup downloads
+license), which `launcher/package.py` downloads pinned by its SHA-256; the launcher writes it, with both
+licenses, into `Data/Updater/`. The build tools a player's setup downloads
 are the `cmake-clang-v1` pack of
 [retcomm-toolchains](https://github.com/TechnicallyComputers/retcomm-toolchains): LLVM, CMake, Ninja,
 Python, SDL 3 and zlib, each under its own license (on Linux, with a system root of Ubuntu 22.04's C and
@@ -54,6 +64,12 @@ window with [Dear ImGui](https://github.com/ocornut/imgui) 1.92.9b (MIT license)
 (zlib license), zlib and GCC's libstdc++ (GPL with the GCC Runtime Library Exception) linked into it, from
 the Linux build-tool pack. Their licenses go beside it in the release's tarball, as
 `THIRD-PARTY-LICENSES.txt`.
+
+What was learned from others' writing, and then checked in the game itself: the condition for
+VR.JAGUARANDI's stage (the [Virtual-On wiki](https://virtual-on.fandom.com/wiki/Jaguarandi); the game
+compares the stages' average time at `0x06019AA6`), and how the Twin Stick reports itself (Sega's STN-50
+document, as [infochunk.com](https://www.infochunk.com/saturn/segahtml_en/info/hon/stn50.htm) keeps it, and
+[Sega Retro](https://segaretro.org/HSS-0151)).
 
 No game data, disc image, BIOS or generated translated code is part of this repository, and no picture
 or sound recorded from the game. The files in `games/virtualon/movies/` are lists of button presses.
