@@ -38,7 +38,7 @@ fs::path executable() {
 
 namespace {
 const char* const broken = "This launcher's embedded files are damaged. Download it again.";
-constexpr char magic[8] = {'S', 'T', 'H', 'A', 'S', 'R', 'C', '1'};
+constexpr char magic[8] = {'V', 'O', 'C', 'T', 'S', 'R', 'C', '1'};
 
 struct Bytes {
     std::vector<uint8_t> data;

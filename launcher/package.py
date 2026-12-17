@@ -522,6 +522,9 @@ def main():
     args = parser.parse_args()
     source = sources(ROOT)
     profile = launcher_profile(ROOT, source)
+    # (the Linux launcher finds its files by LINUX_TAIL, spelled out in LinuxBundle.cpp: a renamed copy must change both)
+    if "{" + ", ".join(f"'{chr(c)}'" for c in LINUX_TAIL) + "}" not in source["launcher/LinuxBundle.cpp"].decode("utf-8"):
+        raise ValueError(f"launcher/LinuxBundle.cpp does not look for {LINUX_TAIL.decode()}, which this script writes")
     if args.check:
         print(f"{len(source)} source files, {sum(map(len, source.values())) / 1e6:.1f} MB; a build is named {runtime_revision(source)}")
         return
