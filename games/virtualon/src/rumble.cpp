@@ -39,20 +39,6 @@ namespace {
 
     const bool g_log = std::getenv("VOCT_RUMBLE_LOG") != nullptr;
 
-    enum class Program { Other, Arcade, Versus };
-
-    Program Running() {
-        const uint8_t *code = satrecomp::Ram(kProgramProbe);
-        if (!code) {
-            return Program::Other;
-        }
-        const uint64_t hash = satrecomp::LiftHash(code, kProgramProbeSize);
-        if (hash == kProgramArcade) {
-            return Program::Arcade;
-        }
-        return hash == kProgramVersus || hash == kProgramVersusQ ? Program::Versus : Program::Other;
-    }
-
     struct Seen {
         bool fighting = false; // (the frame before was in a round being fought: what follows is that frame's)
         int16_t life[2] = {}, full[2] = {};
@@ -90,7 +76,7 @@ namespace {
         }
         const bool clockRuns = clock != 0 && g_frames - g_clockMoved <= kClockStill;
         const bool timerRuns = program == Program::Arcade && timer != 0 && g_frames - g_timerMoved <= kTimerStill;
-        if (program != Program::Other && (clockRuns || timerRuns)) {
+        if ((program == Program::Arcade || program == Program::Versus) && (clockRuns || timerRuns)) {
             now.fighting = true;
             for (int robot = 0; robot < 2; robot++) {
                 const uint32_t record = satrecomp::Ram32(kRobots + 4 * robot);

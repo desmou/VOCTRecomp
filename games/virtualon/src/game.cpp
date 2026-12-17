@@ -4,8 +4,25 @@
 #include "game.h"
 #include "lift.h"
 #include "parts.h"
+#include "virtualon.h"
 #include <cstdio>
 #include <cstdlib>
+
+namespace virtualon {
+
+Program Running() {
+    const uint8_t *code = satrecomp::Ram(kProgramProbe);
+    if (!code) {
+        return Program::Other;
+    }
+    const uint64_t hash = satrecomp::LiftHash(code, kProgramProbeSize);
+    if (hash == kProgramArcade) {
+        return Program::Arcade;
+    }
+    return hash == kProgramVersus || hash == kProgramVersusQ ? Program::Versus : Program::Other;
+}
+
+} // namespace virtualon
 
 namespace satrecomp {
 namespace {
@@ -24,8 +41,8 @@ void CountFrame() {
 } // namespace
 
 void RegisterGame() {
-    // (The toolkit calls this again for a game that lifts no routines. The parts below chain their own Game::frame
-    // after the one before: a second round would link them in a ring.)
+    // (The toolkit may call this more than once: the runtime calls it again while no routine is lifted. The parts
+    // below chain their own Game::frame after the one before: a second round would link them in a ring.)
     static bool registered = false;
     if (registered) {
         return;
@@ -39,6 +56,7 @@ void RegisterGame() {
     }
     virtualon::RegisterControls(); // (after the line above: it runs that Game::frame too)
     virtualon::RegisterRumble();   // (and this the two before it)
+    virtualon::RegisterWidescreen();
 }
 
 } // namespace satrecomp

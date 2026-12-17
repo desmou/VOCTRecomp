@@ -4,7 +4,12 @@
 
 namespace virtualon {
 
-void RegisterControls(); // controls.cpp
-void RegisterRumble();   // rumble.cpp
+void RegisterControls();   // controls.cpp
+void RegisterRumble();     // rumble.cpp
+void RegisterWidescreen(); // widescreen.cpp
+
+// Which of the game's programs is loaded (virtualon.h, kProgramProbe); game.cpp
+enum class Program { Other, Arcade, Versus };
+Program Running();
 
 } // namespace virtualon
