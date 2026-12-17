@@ -9,10 +9,12 @@
 // (The same lengths as Mega Man 8 Recomp's: a boss beaten, a life lost, Mega Man hurt, an enemy destroyed.)
 //
 // The Saturn's pad had no motor, so the game never asks for this. All of it is read from the game's memory once a
-// frame: the armour of the two robots (kRobots), and only what goes down counts, so a round being set up and the
-// replay after it shake nothing. Watched only while the round's clock (kRoundClock) is running, so that the
-// screens between rounds, the menus and the attract's demo fight (where its clock never runs) shake nothing; and
-// started again whenever a save state is loaded, so that loading one is not taken for a hit. In the arcade mode
+// frame: the armour of the two robots (kRobots), and only what goes down counts, so a round being set up shakes
+// nothing; after a robot is destroyed, nothing more until both are whole again (the next round), so the replay
+// shakes nothing either. Watched only while a round is being fought: while the round's clock (kRoundClock) runs or,
+// in the arcade mode, its timer (kArcadeTimer), which is the one that runs in the last boss's fight. So the
+// screens between rounds, the menus and the attract's demo fight (where neither runs) shake nothing; and watching
+// starts again whenever a save state is loaded, so that loading one is not taken for a hit. In the arcade mode
 // the second robot is the computer's, so only player 1's gamepad shakes; in versus each player's does for their
 // own robot.
 //
@@ -31,8 +33,9 @@ namespace virtualon {
 
 namespace {
     constexpr uint64_t kTapFrames = 6; // (100 ms: a burst of shots that all hit taps a few times, not once a frame)
-    constexpr uint64_t kClockStill = 8; // (frames: the clock counts at 30 a second, and a little slower when the game
-                                        // is slow; still for longer than this, the round is not being fought)
+    constexpr uint64_t kClockStill = 8;  // (frames: the clock counts at 30 a second, and a little slower when the game
+                                         // is slow; still for longer than this, the round is not being fought)
+    constexpr uint64_t kTimerStill = 75; // (the timer counts seconds)
 
     const bool g_log = std::getenv("VOCT_RUMBLE_LOG") != nullptr;
 
@@ -55,9 +58,9 @@ namespace {
         int16_t life[2] = {}, full[2] = {};
     };
     Seen g_seen;
-    uint16_t g_clock = 0;
-    uint64_t g_clockMoved = 0; // (the frame the round's clock last changed)
-    bool g_over = false;       // a robot was destroyed: nothing more until the clock starts a round again
+    uint16_t g_clock = 0, g_timer = 0;
+    uint64_t g_clockMoved = 0, g_timerMoved = 0; // (the frames the round's clock and the timer last changed)
+    bool g_over = false; // a robot was destroyed: nothing more until both are whole again
     uint64_t g_loads = 0;
     uint64_t g_frames = 0, g_lastTap[2] = {}; // (frames run, not counting those run ahead; each player's last tap)
     void (*g_frameBefore)() = nullptr;
@@ -76,15 +79,18 @@ namespace {
         g_frames++;
         const Program program = Running();
         Seen now;
-        const uint16_t clock = satrecomp::Ram16(kRoundClock);
+        const uint16_t clock = satrecomp::Ram16(kRoundClock), timer = satrecomp::Ram16(kArcadeTimer);
         if (clock != g_clock) {
-            if (clock < g_clock) {
-                g_over = false; // (a new round)
-            }
             g_clock = clock;
             g_clockMoved = g_frames;
         }
-        if (program != Program::Other && g_frames - g_clockMoved <= kClockStill && clock != 0) {
+        if (timer != g_timer) {
+            g_timer = timer;
+            g_timerMoved = g_frames;
+        }
+        const bool clockRuns = clock != 0 && g_frames - g_clockMoved <= kClockStill;
+        const bool timerRuns = program == Program::Arcade && timer != 0 && g_frames - g_timerMoved <= kTimerStill;
+        if (program != Program::Other && (clockRuns || timerRuns)) {
             now.fighting = true;
             for (int robot = 0; robot < 2; robot++) {
                 const uint32_t record = satrecomp::Ram32(kRobots + 4 * robot);
@@ -99,6 +105,9 @@ namespace {
         if (loads != g_loads) {
             g_loads = loads;
             return;
+        }
+        if (g_over && now.fighting && now.life[0] == now.full[0] && now.life[1] == now.full[1]) {
+            g_over = false; // (both whole: the next round)
         }
         if (!now.fighting || !was.fighting || g_over) {
             return;

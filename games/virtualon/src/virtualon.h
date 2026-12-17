@@ -41,7 +41,10 @@ constexpr uint32_t kRobotLife = 0x1D8;
 constexpr uint32_t kRobotFullLife = 0x1E0;
 // The round's clock: a word that counts the round's time at 30 a second while it is being fought, and stops when
 // it is over (a robot destroyed, or the time up), through the replay, the result and the screens between. It
-// never runs in the attract's demo fight.
+// never runs in the attract's demo fight, nor in the fight with the last boss (it stays at 900 there).
 constexpr uint32_t kRoundClock = 0x0603A1AA;
+// The arcade mode's timer, as shown at the top left: the seconds left (0 until the round starts, and when the time
+// is up). It runs in every arcade round, the last boss's (90 seconds) too. Not this in the versus programs.
+constexpr uint32_t kArcadeTimer = 0x0604DC22;
 
 } // namespace virtualon
