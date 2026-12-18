@@ -1,6 +1,6 @@
 # Changelog
 
-## Not yet released
+## 0.1.1
 
 - **Smooth motion (experimental).** The fights at 60 pictures a second, or 120 for a screen of 120 Hz
   or more, from the game's 30. The game itself draws the pictures in between: the frame that made a

@@ -12,7 +12,7 @@ with the question and a recommendation.
 | 0 | The input recordings: the setup's, and a second through to the ending | Done |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done ([WIDESCREEN.md](WIDESCREEN.md)) |
-| 3 | Smooth motion | Done after 0.1.0, marked experimental ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included, on the launcher's Options page too; the 2D marks and split-screen versus stay at 30 |
+| 3 | Smooth motion | Done in 0.1.1, marked experimental ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included, on the launcher's Options page too; the 2D marks and split-screen versus stay at 30 |
 | 4 | FPS counter | Done: it reads right; its panel covers the round's timer |
 | 5 | Custom soundtrack | Done ([SOUNDTRACK.md](SOUNDTRACK.md)) |
 | 6 | The Twin Stick | Done: the game asks for it; a gamepad and the keyboard play as one |
