@@ -535,6 +535,6 @@ None of these could be made in the tests, and nothing here claims them:
 - **RecompLauncher's `dumps` entry**: `recomplauncher.json` has none yet, because it is to be Redump's
   record of the data track, checked against Redump itself. Recommendation: check it before the entry
   goes to RecompLauncher's catalog.
-- **RecompLauncher's catalog**: the repository and the v0.1.0 release (its four files and the signed
-  `appcast.xml`) are on GitHub, and the toolkit's branch `voct` is on desmou/satrecomp. The catalog
-  entry waits for the maintainer, after the `dumps` entry above.
+- **RecompLauncher's catalog**: the repository and the v0.1.0 and v0.1.1 releases (each with its four
+  files and the signed `appcast.xml`) are on GitHub, and the toolkit's branch `voct` is on
+  desmou/satrecomp. The catalog entry waits for the maintainer, after the `dumps` entry above.
