@@ -1,5 +1,20 @@
 # Changelog
 
+## Not yet released
+
+- **Smooth motion.** The fights at 60 pictures a second, or 120 for a screen of 120 Hz or more, from
+  the game's 30. The game itself draws the pictures in between: the frame that made a picture is run
+  again from a copy of the machine, with each thing it draws (the robots' parts, the shots, the
+  arena's blocks) put part of the way from the same thing in the picture before, and the floor too.
+  None at a cut or where nothing moved. The game runs exactly as without it. Off by default: Smooth
+  motion on the launcher's Options page or the menu's Display page, or `--smooth-motion=60|120` for the
+  launcher's `--play`. The newest picture is seen a frame later; the lock-on marks and gauges stay at
+  30, and split-screen versus keeps its 30 ([docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md)).
+- The toolkit copy has what it needs: the floor part of the way in pictures in between
+  (`Game::betweenFloor`), in-between runs that start a frame later (`Game::betweenRunsLater`), a
+  game's own description of its smooth motion, and, in time with a 120 Hz screen, the runs made after
+  a frame's first picture has gone up.
+
 ## 0.1.0
 
 The first preview. The game is built on your own computer from this source and your own disc; on

@@ -12,7 +12,7 @@ with the question and a recommendation.
 | 0 | The input recordings: the setup's, and a second through to the ending | Done |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done ([WIDESCREEN.md](WIDESCREEN.md)) |
-| 3 | Smooth motion | Stopped: measured and tried once; the recommendation is to leave it out (question below) |
+| 3 | Smooth motion | Done after 0.1.0 ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included; the 2D marks and split-screen versus stay at 30 |
 | 4 | FPS counter | Done: it reads right; its panel covers the round's timer |
 | 5 | Custom soundtrack | Done ([SOUNDTRACK.md](SOUNDTRACK.md)) |
 | 6 | The Twin Stick | Done: the game asks for it; a gamepad and the keyboard play as one |
@@ -138,6 +138,8 @@ Recomp. After a frame with a new picture, the port runs the frames that made it 
 the machine, with the game's sources setting the camera part of the way, and shows what the VDP1 draws.
 
 The plan was to measure first, try once in one stage, and then stop for the maintainer's decision.
+The maintainer chose to go on after 0.1.0: what was made and checked is at the end of this step. The
+first try's `VOCT_MOTION_TEST` is still there; `VOCT_MOTION_LOG` now takes a file's path.
 
 ### Measured
 
@@ -180,7 +182,7 @@ with VR.VIPER II (the second recording's second fight), shot every frame with th
 - The game plays the same with the test on. After the fight, low work RAM is the same; high work RAM
   differs only in the drawing buffers, the second CPU's stack and the word at `0x060D5A4A`.
 
-### Stopped: what is left, and the choice
+### Stopped for 0.1.0: what was left, and the choice
 
 What it would take, in order:
 
@@ -204,8 +206,106 @@ was made at 30, the extra frame of delay works against a versus game, and new ef
 still step. If it goes on, start with the floor in the toolkit, since without it the rest would look
 wrong.
 
-The test stays in the sources (it does nothing unless asked) for whoever takes this up.
-[SMOOTH_MOTION.md](SMOOTH_MOTION.md) is the short version for players.
+### The choice, and what was made
+
+The question was put to the maintainer with the recommendation to leave it out for 0.1.0, and the
+answer for the next version was to go on, starting with the floor in the toolkit. It is made:
+Off, 60 or 120 a second on the Display page and the launcher's Options page, off by default
+([SMOOTH_MOTION.md](SMOOTH_MOTION.md)).
+
+- **The floor**, in the toolkit (`Game::betweenFloor`). Measured again with a probe in the renderer
+  (taken out again), the floor's lines change with the VDP1's swap that shows a picture: 921 of 922
+  changes came in a frame with a swap. Those are the frames with no new drawing, the 50 of 114 counted
+  above. So
+  the floor that goes with each picture is known, and in a picture in between the GPU draws each line
+  of the floor that far from where it was in the picture before. A line that only one of the two
+  pictures draws, or that is drawn in the layer's own image, is the frame's own.
+- **The things** (`games/virtualon/src/motion.cpp`). Lifts on the picture's start, the request for each
+  thing and the routine that loads its matrix record each picture's things in the frames that count. A
+  thing is paired with the nearest of the same model in the picture before, within half its distance
+  from the camera; the nearest pairs are taken first. That replaced the try's pairing by how many times
+  a model had been drawn so far, which goes wrong once one copy of a model leaves the view: each later
+  copy is then paired with the copy before it. In a run
+  again, each paired thing's matrix is written part of the way before the game loads it: its place
+  along a straight line, its turn along the shortest arc (its three axes' lengths blended), and
+  element by element where a matrix is not a turn.
+- **When.** A picture gets pictures in between when at least half its things are paired, something
+  moved, and the middle of the paired things moved less than 45% of its distance from the camera. That
+  bar is set from both recordings: in fights the middle moves less than 5%, and the title's logo and
+  a dash reach 24% to 40% while moving on steadily; at a cut most things find no partner.
+- **The runs start a frame later** (`Game::betweenRunsLater`, in the toolkit). The second CPU begins a
+  picture in the frame the picture before is drawn, and loads its things in the next. So the runs
+  start at that next frame, which saves a frame's work in each: 700 frames of the first fight at 120
+  took 8.2 s instead of 9.8 s, with every picture the same (600 of 600 over 300 frames).
+- **In time with a 120 Hz screen** the runs for a picture are made after the frame's first picture
+  has gone up (`Port::BetweenRunsNow`, in the toolkit), so that their work and the frame's own fall in
+  different refreshes. Each picture is the same either way: the machine is put back after the runs.
+- **What the main CPU draws in 2D** (the lock-on marks, the distance line, the gauges) is left at 30.
+
+### Checked
+
+- **Off is the Saturn:** 804 pictures (every 200 frames, both recordings, both renderers) are byte for
+  byte what 0.1.0 draws, and the checks pass for both recordings: translated code and interpreter
+  alike, two runs alike. `--stats` over the setup's recording counts 0 blocks interpreted with it off,
+  and one block run (at 060222F6) at 120. Over the ending's recording, 0.80% of block runs are
+  interpreted with it off, the same count as 0.1.0's (most at 060C0F68, 06061250 and 060C4A3C to
+  060C4A74, which the block database has no translated code for), and 0.88% at 120.
+- **The game runs as before with it on:** at 120, the machine (without the picture shown) is the same
+  as with it off in every frame of both recordings, 21,400 and 59,000 frames.
+- **Decisions** over both recordings at 120 (`VOCT_MOTION_LOG`): of 33,420 pictures, 23,742 got
+  pictures in between ("moved"). None for 6,962 drawn with no new picture of the fights' 3D begun:
+  the start-up, the opening movie, the title and split-screen versus ("no 3D" before the first fight's
+  pictures, "not new" after them); 1,650 that began with nothing drawn in them ("nothing"); 865
+  where nothing moved ("still"), 164 where fewer than half the things had a partner ("unpaired": the
+  attract's scenes, a dash's flare), 36 whose picture before was more than 4 frames back (a stage's
+  start) and one where the middle thing moved too far ("cut").
+- **Pictures**, written every frame at 120 from save states: the first fight (every picture shown
+  moves on: the robots, the blocks and the floor), the fight with VR.Z-GRADT, the attract's demo fight
+  across its cut, the how-to-play demo, the ending and its credits, the name entry, and the first fight
+  in widescreen. At a cut the new scene is shown whole. The name entry gets none (its robot stands
+  still). The dash's flare, which the game draws in every other picture, still flickers as on the
+  Saturn. The ending's tunnel and the planet behind the credits are the VDP2's pictures, at the game's
+  rate; the 3D in front of them moves smoothly.
+- **Versus** in split screen: no picture in between (its drawing routines are another copy, which the
+  lifts are not on), and nothing else changes.
+- **Time** (an i9-12900K, with another session's programs running, which made every time here slower
+  than this morning's): with no window, 700 frames of the first fight took 3.3 s off and 8.2 s at 120
+  (9.8 s with the runs starting at the frame before). A picture's runs: about 12.7 ms at 120 for three,
+  about 5 ms at 60 for one; of a run, the frame run again is about 2.8 ms and up to the drawing 0.6.
+  The picture's last thing is loaded about 3.0 ms into a 3.45 ms run, so a run cannot stop sooner. In
+  a hidden window on a 120 Hz screen: at 60 the game keeps its full speed (FPS, GAME and NEW 59.8); at
+  120 every picture that goes up is new, but the game runs at 77% to 81% of its speed while the fight
+  moves (GAME 46 to 48; it was 60% to 66% before the runs were moved and started later). At high
+  priority on the performance cores alone it was the same.
+- **The other ports:** Mega Man 8 Recomp and Shining the Holy Ark Recomp, built against the toolkit
+  with these changes: their checks pass (39,300 frames, and 9,000 for each of Mega Man 8's two
+  recordings), and the per-frame hashes are their own builds', with smooth motion off and at 120. Shining
+  the Holy Ark's in-between pictures at 120 are byte for byte its own build's: 1,440 pictures over
+  three stretches of its recording where its camera moves (a walk at frame 5300, 33257 and 24130).
+
+### Left open
+
+- **The 2D marks at 30.** The lock-on marks and the distance line lead the robot they point at by part
+  of a picture. Moving them too would mean finding the main CPU's routine that places them and giving
+  it a place part of the way. Recommendation: leave them; they are thin marks that keep up with the
+  robot at every picture.
+- **Split-screen versus at 30.** Lifts on versus's copy of the drawing routines, and the toolkit's floor
+  for two sets of rotation parameters (one each half). Recommendation: only if players ask for it.
+- **The frame of delay**, which every port's smooth motion has. Recommendation: say so, as the docs
+  do, and leave it off by default.
+- **120 on a 120 Hz screen** runs at about four fifths of the game's speed while things move. In time
+  with the screen each picture waits for a refresh of its own (8.3 ms), and a picture's three runs (12.7
+  ms here) do not fit in one; the work for two frames (about 22 ms) would fit in their four refreshes (33
+  ms). Shining the Holy Ark Recomp has the same, and left it open. Ways on: (a) leave it, and say 60 is
+  the setting to use, as the docs now do; (b) let a picture wait in the GPU's queue, a refresh's delay
+  more, so that a long frame borrows from a short one (`SATRECOMP_NO_REFRESH_WAIT=1` already does this
+  on Windows, for tests; it can be tried only in a window that is seen, as a hidden window does not
+  wait); (c) make the third run of a picture a frame later, when its picture is shown, which needs the
+  GPU to take a drawing late; its longest refresh would still hold two runs, about 9 ms here.
+  **Question for the maintainer:** which? **Recommendation:** (a) now; then try (b) by eye on the 120
+  Hz screen, with the FPS counter on: if GAME reads 60 and the motion looks even, make it the way for
+  both ports.
+- **By eye:** none of it has been watched on a real screen or played, at 60 or at 120.
 
 ## Step 4: an FPS counter
 
@@ -402,8 +502,13 @@ None of these could be made in the tests, and nothing here claims them:
 
 ## Open questions
 
-- **Smooth motion** (step 3): go on, or leave the game at 30 pictures a second? Recommendation: leave it
-  out.
+- **Smooth motion's speed at 120** (step 3): on a 120 Hz screen the game runs at about four fifths of
+  its speed while things move. Leave it (60 is the setting to use), or try letting a picture wait in
+  the GPU's queue? Recommendation: leave it for now, and try the queue by eye
+  (`SATRECOMP_NO_REFRESH_WAIT=1`, the FPS counter on) on the 120 Hz screen; Shining the Holy Ark
+  Recomp has the same question.
+- **Smooth motion's 2D marks and split-screen versus** (step 3): left at 30. Recommendation: leave them
+  unless players ask.
 - **Online versus** (step 8): build rollback in the toolkit later, or not at all? Recommendation: not
   for 0.1.0.
 - **RecompLauncher's `dumps` entry**: `recomplauncher.json` has none yet, because it is to be Redump's

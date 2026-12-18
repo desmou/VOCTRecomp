@@ -144,19 +144,20 @@ downloading it again.
 --install
 --prepare-content [--game=DISC] [--rebuild]
 --play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--scaling=menu|sharp|whole|smooth] [--vsync=off|on]
+       [--smooth-motion=menu|off|60|120]
 ```
 
 `--install` installs the program for this Windows user (on Linux, for this user as Install does), with no
 window, and prints where. `--prepare-content` builds with no window and prints `progress <0..1> <text>`
 lines; a disc that is not the right one gets `wrong-input game <reason>` and exit code 2. `--play` starts
-the game and waits for it; `--scaling` and `--vsync` are for that start alone (the game's own settings are
+the game and waits for it; `--scaling`, `--vsync` and `--smooth-motion` are for that start alone (the game's own settings are
 left as they are when they are not given). With `RECOMPLAUNCHER=1` or `RECOMPLAUNCHER_DATA` set, the
 folder RecompLauncher names takes the place of `Data`.
 
 [`recomplauncher.json`](../recomplauncher.json), at the top of this repository, tells
 [RecompLauncher](https://recomplauncher.com) all of this: what to ask the player for (the Saturn disc),
 the setup step, how to start the game, where saves, settings and logs are, and the options it shows
-(window, aspect ratio, scaling, VSync). It knows the disc by a file on it, `VOVSQ.BIN`. It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
+(window, aspect ratio, smooth motion, scaling, VSync). It knows the disc by a file on it, `VOVSQ.BIN`. It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
 yet: that is to be Redump's record of the data track, checked against Redump itself. It reaches players
 only in the release zip and the Linux tarball. Its `start` and `prepare` name both programs, and each
 system runs its own. Its `prepare.done` names the folder a build is made in, which changes whenever what

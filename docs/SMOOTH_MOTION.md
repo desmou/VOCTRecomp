@@ -1,67 +1,110 @@
-# Smooth motion: not in this version
+# Smooth motion: 60 and 120 pictures a second
 
 Part of [Virtual On: Cyber Troopers Recomp](../README.md).
 
-The game draws its fights at 30 pictures a second, as it did on the Saturn, and this version keeps
-it there. Smooth motion (pictures in between the game's own, for 60 or 120 a second) was measured and
-tried once. Whether to go on is the maintainer's choice, and for now the recommendation is no. The
-full account is in [ENHANCEMENTS.md](ENHANCEMENTS.md), step 3. This page is the short version.
+Off unless asked for. The game draws its fights at 30 pictures a second, as it did on the Saturn. Turn
+on Smooth motion on the launcher's Options page or the Display page of the menu that Esc opens, or start
+the game with `--features smooth_motion=1`. The game then draws a picture between each two of its own,
+so the robots, their shots, the camera and the floor move 60 times a second. `smooth_motion=2` draws
+three in between, for 120 a second on a screen of 120 Hz or more:
 
-## What was found
+```sh
+python tools/dev.py run -- --features smooth_motion=2
+```
 
-- **30 a second, everything included.** In a fight the VDP1 draws a new picture every other frame
-  (180 in 360 frames). The FPS counter's NEW reads 29.9. The game's logic ticks once a picture: the
-  robots' records change only every other frame, and nothing is scaled by the time that passed.
-  Drawing every frame would make the game run at twice its speed.
-- **Everything moves between two pictures.** Shining the Holy Ark Recomp's smooth motion moves only
-  the camera in its in-between pictures, because the dungeons stand still. In a fight here, both
-  robots, their shots and the camera that follows them all move every picture. An in-between picture
-  that moved only the camera would make the robot the camera follows shake.
-- **The game's 3D can give names.** The second CPU draws what the main CPU asks of it: a picture's
-  start, then one request for each thing, with the thing's model and its matrix (the view of that
-  thing, camera included). About 45 to 53 things are drawn a picture. Matching each to the picture
-  before's by its model and how many times that model has been drawn so far finds a partner for about
-  90 to 95 of every 100.
+To see it working, turn on the FPS counter on the same Display page (or add `fps_counter=1` to the
+features). NEW, the third of its rates, counts the pictures that were new: 30 a second in a fight with
+smooth motion off, 60 or 120 with it.
 
-## The try
+## How it works
 
-`games/virtualon/src/motion.cpp` is a test that does nothing unless `VOCT_MOTION_TEST` is set. It
-draws every picture with each thing's matrix part of the way from its partner's in the picture
-before. In the fight with VR.VIPER II, with the VDP2's layers hidden so the 3D could be compared on
-its own:
+Nothing is guessed from the pictures, as a television's motion smoothing does. The game draws the
+pictures in between itself, and runs exactly as before.
 
-- At 0 (each thing as the picture before had it), the robots and the blocks came out exactly as in the
-  picture before. Part of the ground did not: a few scattered pixels, about a fifth to a half of what
-  a real change of picture alters.
-- At one half, the limbs, the sword and the blocks came out between the two pictures, as wanted.
-- Something new in a picture, such as a hit's flash, has no partner, so it appeared whole.
-- What the main CPU draws itself stayed where the newer picture has it: the lock-on circle and cross,
-  the distance line, the red arrow and the gauges.
-- With the test on, the game plays the same: work RAM after the fight differs only in what is drawn,
-  the second CPU's stack and one word next to the matrix.
+- **Why the game makes 30.** The game moves the robots, their shots and the camera once a picture, and
+  nothing is scaled by the time that passed. A picture every frame would make the fight go at twice its
+  speed, so the extra pictures have to be made by the port.
+- **Pictures in between, drawn by the game.** The second CPU draws what the main CPU asks of it: each
+  thing in the picture (a part of a robot, a shot, a block of the arena) with its model and its
+  matrix, which says where the thing is and how it is turned, as the camera sees it. After a frame in
+  which the VDP1 drew a new picture, the port runs the frame that made it again, from a copy of the
+  machine and with the same buttons. In that run, `games/virtualon/src/motion.cpp` puts each thing's
+  matrix part of the way from the same thing's in the picture before: its place along a straight line,
+  its turn along the shortest arc. The port keeps what the VDP1 then draws and puts the machine back.
+  So the polygons, their order, the perspective and what comes into view are all the game's own.
+- **Which thing is which.** The things the game drew are kept from one picture to the next. A thing in
+  the new picture is paired with the nearest thing of the same model in the picture before, as long as
+  it is no further from it than half its distance from the camera; the nearest pairs are taken first.
+  Something new, such as a shot just fired, a hit's flash or the pieces of a robot destroyed, has no
+  partner. It is drawn where the new picture has it, as on the Saturn.
+- **The floor** is the VDP2's rotating screen. The game changes it with the swap that shows a new
+  picture, so the floor that goes with each picture is known. In a picture in between, each line of
+  the floor is drawn that much of the way from where it was in the picture before. This part is in the
+  toolkit (`Game::betweenFloor`).
+- **Only where things moved on.** A picture gets pictures in between when at least half its things
+  have a partner in the picture before, something moved, and the middle one of them moved less than
+  45% of its distance from the camera. At a cut, such as a stage's start, the attract's scenes or the
+  camera put elsewhere, most things find no partner, and the game's own pictures are shown.
+- **Showing them.** The newest picture is shown a frame (1/60 s) later than without it, as in Shining
+  the Holy Ark Recomp's and Mega Man 8 Recomp's smooth motion. At 60, a picture's first frame shows the
+  one half way and its second shows the picture. At 120 each frame shows two: a quarter and half way,
+  then three quarters and the picture. On a screen of that rate the pictures keep time with the
+  screen, and the runs for a picture are made after the frame's first picture has gone up, so that
+  their work and the frame's own fall in different refreshes.
 
-## What is left, if it goes on
+`VOCT_MOTION_LOG=file` writes, for each picture, how many things it had, how many were paired and how
+far they moved, and with the feature on, what each picture got: "moved" (pictures in between), or why
+not.
 
-1. **In-between runs.** The toolkit already makes these for Shining the Holy Ark (`Game::betweenRuns`):
-   it runs the frames that made a picture again, with the game's sources setting things part of the
-   way. Here every matched matrix would be set part of the way, as in the try. Cuts and screens
-   without a fight would get none.
-2. **The floor.** The floor is the VDP2's rotating screen, and the game changes it on frames of its
-   own: on 50 of 114 frames with no new picture. In an in-between picture it would be where that
-   frame has it, so it would step against the robots standing on it. The game's floor settings would
-   have to be put part of the way too, in the game's sources or the toolkit.
-3. **The 2D.** The lock-on marks and the distance line would lead the robot they point at by part of a
-   picture, unless the game's routine that places them is also given a matched position.
-4. **The checks.** As Shining the Holy Ark's: every picture in between compared with the test's at the
-   same fraction, and none where nothing moved or the view cut.
+## What was measured
 
-## Why the recommendation is no, for now
+Pictures were written to files every frame, and the machine was compared frame by frame with the same
+run without the feature. Except for the window's timing at the end, these were runs with no window.
 
-- **A frame later.** Pictures in between show the newest picture a frame (1/60 s) later than without
-  them. In a fast versus game, that delay is felt more than in a dungeon walk.
-- **What still steps.** New shots and effects appear whole, and the 2D marks run ahead, until parts 2
-  and 3 are done.
-- **The cost.** It is close to Shining the Holy Ark's step 3: several sessions of work, of which the
-  floor is new work in the toolkit.
+- **The game runs as before.** Over both input recordings (21,400 and 59,000 frames) at 120, the
+  machine is the same as without the feature in every frame. With it off, every picture is byte for
+  byte what version 0.1.0 draws: 804 pictures, both recordings, both renderers.
+- **Both recordings at 120.** Of the 33,420 pictures the game drew, 23,742 got pictures in between.
+  The rest got none: 8,612 with no 3D of the fights' drawing to go by (the title, the movie, the menus
+  and split-screen versus), 865 where nothing moved, such as the name entry, and 201 at the starts of
+  scenes and stages, where most things had no partner or the picture before was from before the
+  black.
+- **A fight, frame by frame.** In the first fight (VR.TEMJIN) at 120, over 450 frames, 223 pictures got
+  pictures in between. Every picture shown differs from the one before it: the robots, the blocks of
+  the arena and the floor move on in each.
+- **At a cut** the new scene is shown whole: in the attract's demo fight, the first picture after the
+  black is the game's own, and pictures in between start with the next. At each stage's start the
+  picture before is from before the black, more than 4 frames back, and the first picture gets none.
+- **The cost**, with no window and other programs running (an i9-12900K): 700 frames of the first
+  fight took 3.3 s with it off and 8.2 s at 120. A picture's three runs take about 12.7 ms, of which
+  about 1 ms is keeping the machine and putting it back; at 60 its one run takes about 5 ms.
+- **In a window** (hidden, on a 120 Hz screen): at 60 the game kept its full speed, with the FPS
+  counter's FPS, GAME and NEW all at 59.8. At 120 every picture that went up was new (FPS and NEW
+  about 96), but the game ran at 77% to 81% of its speed while the fight moved (GAME 46 to 48). See
+  below.
 
-The game plays as it was made at 30. If the maintainer wants it, the plan above is the way on.
+## What it does not do, and what is not known
+
+- **The lock-on marks, the distance line and the gauges move at 30.** The main CPU draws them in 2D at
+  the new picture's places, so in a picture in between they are where the new picture has them, a
+  little ahead of the robot they point at while it moves across the picture.
+- **What the game shows every other picture still flickers**, as on the Saturn. A dash's flare is drawn
+  in one picture and not the next, and while it lasts the game draws two pictures in two frames, then
+  none for two. A picture with the flare has more things than its partners can account for, and is
+  shown as the game drew it; one without gets a picture in between.
+- **The ending's tunnel and the planet behind the credits change at the game's rate.** They are
+  pictures on the VDP2's layers, not 3D. The few 3D pieces in front of them (a streak of light, the
+  debris) move with smooth motion.
+- **Split-screen versus keeps its 30.** Versus has its own copy of the drawing code, and each half of
+  the picture has a floor of its own, which the toolkit does not yet put part of the way. So versus is
+  drawn as on the Saturn, with smooth motion on or off.
+- What is seen is a frame (1/60 s) later than without it. In a fast fight that may be felt.
+- **120 slows the game on a 120 Hz screen**, to about four fifths of its speed while things move, on
+  the computer it was measured on. In time with the screen, each picture waits for a refresh of its
+  own (8.3 ms), and a picture's three runs take longer than one refresh. Shining the Holy Ark Recomp
+  has the same. What to do about it is open ([ENHANCEMENTS.md](ENHANCEMENTS.md), step 3). Until then,
+  60 is the setting to use: it keeps the game's full speed.
+- Not with run-ahead, not while going a frame at a time or at another speed, and not while the menu
+  is on the picture. It needs the graphics card's picture (`--video gpu`, the default in a window).
+- **By eye:** not yet watched on a real screen at 60 or at 120, nor played. Everything above was
+  measured in pictures written to files and in a hidden window.

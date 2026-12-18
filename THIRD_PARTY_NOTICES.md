@@ -36,6 +36,9 @@ the same maintainer) from 2026-12-14, and for this project from 2026-12-16, all 
     framebuffers gain a second channel; two shaders changed, their SPIR-V made with glslang 15.1.0 and
     their Metal text with SPIRV-Cross 2021.01, both from Ubuntu 24.04's packages);
   - `4276edb`: player 1's keyboard as the Twin Stick too.
+  - `d9ec633`: in smooth motion, for a game that asks for them, the floor (the rotation screen) part of
+    the way between two pictures, and in-between runs that start a frame later; and, in time with the
+    screen, the runs made after a frame's first picture has gone up.
 
 Everything the toolkit itself includes or downloads when building (SDL 3, Dear ImGui, libchdr, the
 Inter font and others) is listed, with its license, in the toolkit's own `THIRD_PARTY_NOTICES.md`,

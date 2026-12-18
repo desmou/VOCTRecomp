@@ -75,7 +75,9 @@ constexpr uint32_t kPolygonShownFar = 0x40, kPolygonShownView = 0x44; // (from t
 // corners are turned and moved by (kMatrixNow, in the order the second CPU uses: the rows backwards, turns as
 // words of the long shifted down 8, places as longs). The matrices are the view of each thing with the camera's
 // already in it. The game runs at 30 a second, every robot and shot moving once a picture (the robots' records
-// change every other frame), and draws one picture each time. (Only motion.cpp's test uses these.)
+// change every other frame), and draws one picture each time. The second CPU starts a picture (kPictureStart) in
+// the frame the VDP1 starts drawing the one before, and draws its things in the frame after; the VDP1 draws it
+// the frame after that (motion.cpp, smooth motion).
 constexpr uint32_t kSlaveRequest = 0x060D3200;
 constexpr uint32_t kPictureStart = 0x060D6278;
 constexpr uint32_t kPictureStartSize = 0x20;
