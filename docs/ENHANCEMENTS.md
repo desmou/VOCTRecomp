@@ -12,7 +12,7 @@ with the question and a recommendation.
 | 0 | The input recordings: the setup's, and a second through to the ending | Done |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done ([WIDESCREEN.md](WIDESCREEN.md)) |
-| 3 | Smooth motion | Done after 0.1.0 ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included; the 2D marks and split-screen versus stay at 30 |
+| 3 | Smooth motion | Done after 0.1.0, marked experimental ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included, on the launcher's Options page too; the 2D marks and split-screen versus stay at 30 |
 | 4 | FPS counter | Done: it reads right; its panel covers the round's timer |
 | 5 | Custom soundtrack | Done ([SOUNDTRACK.md](SOUNDTRACK.md)) |
 | 6 | The Twin Stick | Done: the game asks for it; a gamepad and the keyboard play as one |
@@ -283,6 +283,32 @@ Off, 60 or 120 a second on the Display page and the launcher's Options page, off
   the Holy Ark's in-between pictures at 120 are byte for byte its own build's: 1,440 pictures over
   three stretches of its recording where its camera moves (a walk at frame 5300, 33257 and 24130).
 
+### The maintainer's try, and the launchers
+
+The maintainer tried it at 120 on a 120 Hz screen, as it is (each picture waiting for its own
+refresh), and it seemed okay. Their answer to the question of 120's speed (below): offer both 60 and
+120, in the launcher too, and make it clear that smooth motion is experimental. So:
+
+- Both launchers' Options pages have **Smooth motion (experimental)**: As set in the game's menu, Off,
+  60 a second, and 120 a second, for a 120 Hz screen, as Mega Man 8 Recomp's launcher has its own. The
+  choice is kept in `launcher.ini` as `smooth_motion` and given to the game at each start; the first,
+  the one a launcher starts with, gives nothing, so the game's menu decides. RecompLauncher's
+  `--smooth-motion` takes its place for that start.
+- RecompLauncher's option is named Smooth motion (experimental), and its help and the in-game menu's
+  description begin by saying that it is experimental, and say that at 120 a slower computer may slow
+  the game while things move. The menu's description is shorter than before: the first one ran past
+  the bottom of the menu's side panel, hiding the end of it and the choices (seen in a picture of the
+  menu); now the text and its three choices fit.
+- Letting a picture wait in the GPU's queue (`SATRECOMP_NO_REFRESH_WAIT=1`) stays a switch for tests.
+
+Checked: the Windows launcher, with a test Data folder (`VOCT_DATA`) holding a stand-in game that
+prints how it was started: `--play` gives the game nothing with no choice kept, and
+`--features smooth_motion=0`, `1` or `2` with each kept; `--smooth-motion=menu` gives nothing whatever
+is kept, `--smooth-motion=120` gives `2`, and a kept value past the end is taken as 120. The Linux
+launcher, under WSL with a shell script for the game, gave the same. Each drew its Options page with the
+choice that was kept (`--screenshot`; on Windows at 100% and 150%). Neither drop-down has been used by
+hand.
+
 ### Left open
 
 - **The 2D marks at 30.** The lock-on marks and the distance line lead the robot they point at by part
@@ -293,19 +319,18 @@ Off, 60 or 120 a second on the Display page and the launcher's Options page, off
   for two sets of rotation parameters (one each half). Recommendation: only if players ask for it.
 - **The frame of delay**, which every port's smooth motion has. Recommendation: say so, as the docs
   do, and leave it off by default.
-- **120 on a 120 Hz screen** runs at about four fifths of the game's speed while things move. In time
-  with the screen each picture waits for a refresh of its own (8.3 ms), and a picture's three runs (12.7
-  ms here) do not fit in one; the work for two frames (about 22 ms) would fit in their four refreshes (33
-  ms). Shining the Holy Ark Recomp has the same, and left it open. Ways on: (a) leave it, and say 60 is
-  the setting to use, as the docs now do; (b) let a picture wait in the GPU's queue, a refresh's delay
-  more, so that a long frame borrows from a short one (`SATRECOMP_NO_REFRESH_WAIT=1` already does this
-  on Windows, for tests; it can be tried only in a window that is seen, as a hidden window does not
-  wait); (c) make the third run of a picture a frame later, when its picture is shown, which needs the
-  GPU to take a drawing late; its longest refresh would still hold two runs, about 9 ms here.
-  **Question for the maintainer:** which? **Recommendation:** (a) now; then try (b) by eye on the 120
-  Hz screen, with the FPS counter on: if GAME reads 60 and the motion looks even, make it the way for
-  both ports.
-- **By eye:** none of it has been watched on a real screen or played, at 60 or at 120.
+- **120 on a slower computer.** In a hidden window on a 120 Hz screen, with other programs running,
+  120 ran at about four fifths of the game's speed while things moved. In time with the screen each
+  picture waits for a refresh of its own (8.3 ms), and a picture's three runs (12.7 ms here) do not fit
+  in one; the work for two frames (about 22 ms) would fit in their four refreshes (33 ms). Shining the
+  Holy Ark Recomp has the same. On the maintainer's screen it seemed okay, and they chose to offer 60
+  and 120 as they are (above). If players find the game slowing at 120, the ways on: (b) let a picture
+  wait in the GPU's queue, a refresh's delay more, so that a long frame borrows from a short one
+  (`SATRECOMP_NO_REFRESH_WAIT=1` does this on Windows, for tests; it can be tried only in a window that
+  is seen, as a hidden window does not wait); (c) make the third run of a picture a frame later, when
+  its picture is shown, which needs the GPU to take a drawing late; its longest refresh would still
+  hold two runs, about 9 ms here.
+- **By eye:** a short try at 120 on a 120 Hz screen, which seemed okay; not yet played at length.
 
 ## Step 4: an FPS counter
 
@@ -493,7 +518,8 @@ None of these could be made in the tests, and nothing here claims them:
 
 - the sound by ear, and a custom soundtrack's loops by ear;
 - rumble on a real gamepad;
-- a 120 Hz screen (for the FPS counter, and for smooth motion if it goes on);
+- a 120 Hz screen for the FPS counter, and smooth motion played at length (it has had a short try at
+  120 on a 120 Hz screen, which seemed okay);
 - a long play session;
 - two people on two pads, in versus, with gamepads and with the keyboard;
 - the Twin Stick layouts by hand, and a real Twin Stick;
@@ -502,11 +528,6 @@ None of these could be made in the tests, and nothing here claims them:
 
 ## Open questions
 
-- **Smooth motion's speed at 120** (step 3): on a 120 Hz screen the game runs at about four fifths of
-  its speed while things move. Leave it (60 is the setting to use), or try letting a picture wait in
-  the GPU's queue? Recommendation: leave it for now, and try the queue by eye
-  (`SATRECOMP_NO_REFRESH_WAIT=1`, the FPS counter on) on the 120 Hz screen; Shining the Holy Ark
-  Recomp has the same question.
 - **Smooth motion's 2D marks and split-screen versus** (step 3): left at 30. Recommendation: leave them
   unless players ask.
 - **Online versus** (step 8): build rollback in the toolkit later, or not at all? Recommendation: not

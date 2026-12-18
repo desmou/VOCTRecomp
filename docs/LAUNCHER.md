@@ -103,8 +103,9 @@ buttons.
 ## The pages
 
 - **Home**: Choose disc…, Build game or Play, whichever is next, and how far a build is.
-- **Options**: widescreen (marked experimental: [WIDESCREEN.md](WIDESCREEN.md)) and starting in full
-  screen. They are used the next time the game starts. The rest of the
+- **Options**: widescreen (marked experimental: [WIDESCREEN.md](WIDESCREEN.md)), starting in full
+  screen, and smooth motion (marked experimental: [SMOOTH_MOTION.md](SMOOTH_MOTION.md); as set in the
+  game's menu, off, 60 or 120 a second). They are used the next time the game starts. The rest of the
   options (the picture, the sound, run-ahead, the keys and gamepads) are in the port's own menu, which
   Esc opens while playing.
 - **Controls**: what each Saturn button is on a keyboard and on a gamepad.

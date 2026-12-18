@@ -66,8 +66,8 @@ struct Options {
     fs::path disc;
     bool widescreen = false, fullscreen = false;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
-    // Smooth motion: 0 off, 1 60 pictures a second, 2 120
-    int vsync = -1, scaling = -1, smooth = -1;
+    int vsync = -1, scaling = -1;
+    int smooth = -1; // smooth motion: -1 as the game's menu has it, 0 off, 1 60 pictures a second, 2 120
 };
 // The last lines of a setup's log.
 struct Tail {
@@ -173,12 +173,14 @@ Options read_options() {
         if (key == "disc") o.disc = value;
         else if (key == "fullscreen") o.fullscreen = value == "1";
         else if (key == "widescreen") o.widescreen = value == "1";
+        else if (key == "smooth_motion") o.smooth = std::clamp(std::atoi(value.c_str()), -1, 2);
     }
     return o;
 }
 void save_options() {
     write_setting(data / "launcher.ini", "disc=" + options.disc.string() + "\nfullscreen=" + (options.fullscreen ? "1" : "0") +
-                                              "\nwidescreen=" + (options.widescreen ? "1" : "0") + "\n");
+                                              "\nwidescreen=" + (options.widescreen ? "1" : "0") +
+                                              "\nsmooth_motion=" + std::to_string(options.smooth) + "\n");
 }
 bool have_disc(const Options& o) {
     std::error_code ec;
@@ -565,9 +567,17 @@ void frame(SDL_Renderer* renderer, float width, float height) {
         bool changed = false;
         changed |= view::checkbox("Widescreen (16:9, experimental)", &options.widescreen, 376, 128, 245, idle);
         changed |= view::checkbox("Start in full screen", &options.fullscreen, 657, 128, 260, idle);
-        view::label("This is used the next time the game starts. The rest of its options (the picture, the sound, run-ahead, "
+        view::label("Smooth motion (experimental)", 376, 176, 230, 32, false, false);
+        static const char* const smooth_items[] = {"As set in the game's menu", "Off", "60 a second",
+                                                   "120 a second, for a 120 Hz screen"};
+        int smooth = options.smooth + 1;
+        if (view::combo("##smooth", &smooth, smooth_items, 4, 615, 176, 323, 32, idle)) {
+            options.smooth = smooth - 1;
+            changed = true;
+        }
+        view::label("These are used the next time the game starts. The rest of its options (the picture, the sound, run-ahead, "
                     "the keys and gamepads) are in the port's own menu: press Esc while playing.",
-                    376, 176, 560, 66);
+                    376, 222, 560, 66);
         if (changed) clicked([] { save_options(); });
     } else if (page == Page::Controls) {
         view::label("While playing: Esc opens the menu, F11 switches full screen, F12 saves a picture, F5 and F9 save and load a "

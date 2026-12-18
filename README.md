@@ -41,12 +41,12 @@ Each can be turned off. With everything off the game runs as it did on the Satur
 - **Mesh as transparency.** The Saturn draws the blast domes and the robots' effects as a checkerboard
   that a television of its time blurred into see-through. On, they are drawn see-through. Off by
   default: the menu's Display page (graphics card renderer only).
-- **Smooth motion.** The fights at 60 pictures a second, or 120 for a screen of 120 Hz or more, from
-  the game's 30: the game itself draws the pictures in between, with the robots, their shots, the
-  camera and the floor part of the way. Off by default: Smooth motion on the launcher's Options page
-  or the menu's Display page. The newest picture is seen a frame later, the lock-on marks and gauges
-  stay at 30, and split-screen versus keeps its 30. At 120 the game slows on a 120 Hz screen for now,
-  so 60 is the setting to use: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
+- **Smooth motion (experimental).** The fights at 60 pictures a second, or 120 for a screen of 120 Hz
+  or more, from the game's 30: the game itself draws the pictures in between, with the robots, their
+  shots, the camera and the floor part of the way. Off by default: Smooth motion on the launcher's
+  Options page or the menu's Display page. The newest picture is seen a frame later, the lock-on marks
+  and gauges stay at 30, and split-screen versus keeps its 30. At 120 a slower computer may slow the
+  game while things move; 60 keeps its speed: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner: the pictures sent to the screen, the
   Saturn's frames (60 at full speed) and the new pictures (30 in a fight, 60 or 120 with smooth
   motion). Off by default: the menu's
@@ -180,16 +180,17 @@ listened to it yet.
 | Twin Stick | The game's answer is followed: a gamepad's sticks and player 1's keyboard become the levers. Neither layout has been tried by hand, nor a real Twin Stick. |
 | Custom soundtrack | A test tone named after the title's song played in its place, with the game's memory unchanged. |
 | Mesh as transparency | Off by default. Seen on the blast domes, the robots' effects and the see-through building in versus. With it off, the pictures are byte for byte as before. Its shaders are not tried on a Mac. |
-| Smooth motion | Off by default; 60 or 120 a second. Measured in pictures written to files: in the fights, the demos and the ending, the pictures in between are the game's own drawing with everything part of the way, and there are none at cuts or where nothing moved. With it on, the game runs exactly as with it off over both recordings. In a hidden window on a 120 Hz screen, 60 keeps the game's full speed; 120 slows it to about four fifths while things move, so 60 is the setting to use for now. Not yet watched on a real screen: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md). |
+| Smooth motion | Experimental, off by default; 60 or 120 a second. Measured in pictures written to files: in the fights, the demos and the ending, the pictures in between are the game's own drawing with everything part of the way, and there are none at cuts or where nothing moved. With it on, the game runs exactly as with it off over both recordings. In a hidden window on a 120 Hz screen, with other programs running, 60 kept the game's full speed and 120 slowed it to about four fifths while things moved. The maintainer has tried it at 120 on a 120 Hz screen, and it seemed okay; not yet played at length: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md). |
 | FPS counter | Off by default. Reads 60 frames and 30 new pictures in a fight. Its panel covers the round's timer. |
 
 [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) says how each of these was made and checked, and what is
-left open: smooth motion's speed at 120 and what it leaves at 30, and written-up ideas for online
-versus, training aids and the Saturn version's slowdowns (none found).
+left open: what smooth motion leaves at 30, and written-up ideas for online versus, training aids and
+the Saturn version's slowdowns (none found).
 
-Some checks only a person can make, and none of them has been made: the sound by ear, rumble on a real
-gamepad, a 120 Hz screen, a long play session, two people on two pads, the Twin Stick layouts by hand,
-and the Linux launcher on a Linux desktop (it was run under WSL).
+Some checks only a person can make, and none of them has been made but one: the sound by ear, rumble
+on a real gamepad, a long play session, two people on two pads, the Twin Stick layouts by hand, and the
+Linux launcher on a Linux desktop (it was run under WSL). On a 120 Hz screen, smooth motion at 120 has
+had a short try, and it seemed okay.
 
 ## Working on the port
 

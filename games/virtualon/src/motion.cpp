@@ -455,14 +455,11 @@ void RegisterMotion() {
     game.betweenRunsLater = 1; // (the second CPU begins a picture in the frame the one before is drawn, and draws its
                                // things in the next: the runs start there)
     game.betweenFloor = true;
+    // (short enough for the menu's side panel, with the choices under it)
     game.betweenRunsAbout =
-        "Pictures in between the game's own 30 a second in its 3D, drawn by the game itself with the robots, their "
-        "shots, the camera and the floor part of the way: 60 a second, or 120 for a screen of 120 Hz or more. The game "
-        "itself runs as ever. The newest picture is shown a frame (1/60 s) later, which a fast player may feel. The "
-        "lock-on marks and the gauges stay at 30, and split-screen versus keeps its 30. Each picture in between is the "
-        "game's frames run again, which takes the computer time: 120 needs a fast one. Where the screen's rate is that "
-        "many, the pictures keep time with the screen. Needs high resolution; not with run-ahead; the menu on the "
-        "picture stops it while it shows.";
+        "Experimental: the game itself draws pictures in between its own 30 a second, to make 60, or 120 for a "
+        "120 Hz screen. You see each a frame later, and the lock-on marks and gauges stay at 30. At 120 a slower "
+        "computer may slow the game. Not with run-ahead.";
 }
 
 } // namespace virtualon

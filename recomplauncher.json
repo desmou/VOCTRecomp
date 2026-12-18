@@ -21,7 +21,7 @@
     "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "Virtual-On-Cyber-Troopers-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/2cb0b45026e97f54/MK-81042/ready"]
+    "done": ["{data}/Installations/098e4ff026a65c63/MK-81042/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
@@ -55,15 +55,15 @@
     },
     {
       "id": "smooth",
-      "label": "Smooth motion",
+      "label": "Smooth motion (experimental)",
       "group": "Display",
-      "help": "Pictures in between the game's own 30 a second, drawn by the game with the robots, their shots, the camera and the floor part of the way. The newest picture comes a frame later. 120 is for a screen of 120 Hz or more, and the game may slow there while things move: 60 keeps its speed. Not with run-ahead. The game itself still runs as on the Saturn.",
+      "help": "Smooth motion is experimental: pictures in between the game's own 30 a second, drawn by the game with the robots, their shots, the camera and the floor part of the way. The newest picture comes a frame later. 120 is for a screen of 120 Hz or more; on a slower computer the game may slow there while things move, and 60 keeps its speed. Not with run-ahead. The game itself still runs as on the Saturn.",
       "in": "args",
       "choices": [
         {"label": "In-game setting", "args": ["--smooth-motion=menu"]},
         {"label": "Off", "args": ["--smooth-motion=off"]},
         {"label": "60 a second", "args": ["--smooth-motion=60"]},
-        {"label": "120 a second", "args": ["--smooth-motion=120"]}
+        {"label": "120 a second, for a 120 Hz screen", "args": ["--smooth-motion=120"]}
       ]
     },
     {

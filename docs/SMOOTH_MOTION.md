@@ -2,11 +2,11 @@
 
 Part of [Virtual On: Cyber Troopers Recomp](../README.md).
 
-Off unless asked for. The game draws its fights at 30 pictures a second, as it did on the Saturn. Turn
-on Smooth motion on the launcher's Options page or the Display page of the menu that Esc opens, or start
-the game with `--features smooth_motion=1`. The game then draws a picture between each two of its own,
-so the robots, their shots, the camera and the floor move 60 times a second. `smooth_motion=2` draws
-three in between, for 120 a second on a screen of 120 Hz or more:
+Experimental, and off unless asked for. The game draws its fights at 30 pictures a second, as it did
+on the Saturn. Turn on Smooth motion on the launcher's Options page or the Display page of the menu
+that Esc opens, or start the game with `--features smooth_motion=1`. The game then draws a picture
+between each two of its own, so the robots, their shots, the camera and the floor move 60 times a
+second. `smooth_motion=2` draws three in between, for 120 a second on a screen of 120 Hz or more:
 
 ```sh
 python tools/dev.py run -- --features smooth_motion=2
@@ -99,12 +99,14 @@ run without the feature. Except for the window's timing at the end, these were r
   the picture has a floor of its own, which the toolkit does not yet put part of the way. So versus is
   drawn as on the Saturn, with smooth motion on or off.
 - What is seen is a frame (1/60 s) later than without it. In a fast fight that may be felt.
-- **120 slows the game on a 120 Hz screen**, to about four fifths of its speed while things move, on
-  the computer it was measured on. In time with the screen, each picture waits for a refresh of its
-  own (8.3 ms), and a picture's three runs take longer than one refresh. Shining the Holy Ark Recomp
-  has the same. What to do about it is open ([ENHANCEMENTS.md](ENHANCEMENTS.md), step 3). Until then,
-  60 is the setting to use: it keeps the game's full speed.
+- **At 120 a slower computer may slow the game** while things move. In time with the screen, each
+  picture waits for a refresh of its own (8.3 ms), and a picture's three runs take longer than one
+  refresh on the computer it was measured on, with other programs running: in a hidden window on a
+  120 Hz screen the game ran at about four fifths of its speed while the fight moved. On the
+  maintainer's 120 Hz screen it seemed okay. If the FPS counter's GAME reads well under 60 in a fight,
+  60 keeps the game's full speed. Shining the Holy Ark Recomp has the same.
 - Not with run-ahead, not while going a frame at a time or at another speed, and not while the menu
   is on the picture. It needs the graphics card's picture (`--video gpu`, the default in a window).
-- **By eye:** not yet watched on a real screen at 60 or at 120, nor played. Everything above was
-  measured in pictures written to files and in a hidden window.
+- **By eye:** the maintainer has tried it at 120 on a 120 Hz screen, and it seemed okay; it has not
+  yet been played at length. Everything else above was measured in pictures written to files and in a
+  hidden window.
