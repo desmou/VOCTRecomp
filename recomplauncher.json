@@ -14,11 +14,11 @@
     }
   ],
   "start": {
-    "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "Virtual-On-Cyber-Troopers-Recomp-Linux-x64"],
+    "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "virtual-on-cyber-troopers-recomp"],
     "args": ["--play", "--game={input:game}"]
   },
   "prepare": {
-    "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "Virtual-On-Cyber-Troopers-Recomp-Linux-x64"],
+    "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "virtual-on-cyber-troopers-recomp"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
     "done": ["{data}/Installations/eca1d49092f4d01d/MK-81042/ready"]
@@ -49,6 +49,7 @@
       "help": "Widescreen is experimental: the fights show more of the arena at the sides, with the gauges at the edges of the screen. The menus and the opening movie stay 4:3.",
       "in": "args",
       "choices": [
+        {"label": "In-game setting", "args": []},
         {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
         {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
       ]
@@ -60,7 +61,7 @@
       "help": "Smooth motion is experimental: pictures in between the game's own 30 a second, drawn by the game with the robots, their shots, the camera and the floor part of the way. The newest picture comes a frame later. 120 is for a screen of 120 Hz or more; on a slower computer the game may slow there while things move, and 60 keeps its speed. Not with run-ahead. The game itself still runs as on the Saturn.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--smooth-motion=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--smooth-motion=off"]},
         {"label": "60 a second", "args": ["--smooth-motion=60"]},
         {"label": "120 a second, for a 120 Hz screen", "args": ["--smooth-motion=120"]}
@@ -73,7 +74,7 @@
       "help": "Sharp fills the screen. Whole pixels keeps every Saturn line the same height, with a thin border. Smooth softens the pixels.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--scaling=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Sharp", "args": ["--scaling=sharp"]},
         {"label": "Whole pixels", "args": ["--scaling=whole"]},
         {"label": "Smooth", "args": ["--scaling=smooth"]}
@@ -86,6 +87,7 @@
       "help": "On stops tearing: each picture waits for the screen's next refresh. The game's speed doesn't change either way.",
       "in": "args",
       "choices": [
+        {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--vsync=off"]},
         {"label": "On", "args": ["--vsync=on"]}
       ]

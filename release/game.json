@@ -1,0 +1,148 @@
+{
+  "console": "saturn",
+  "app": "Virtual On Cyber Troopers Recomp",
+  "title": "Virtual On: Cyber Troopers",
+  "disc": "Virtual On: Cyber Troopers (USA)",
+  "region": "USA",
+  "serial": "MK-81042",
+  "system": "Sega Saturn",
+  "repository": "desmou/VOCTRecomp",
+  "files": "Virtual-On-Cyber-Troopers-Recomp",
+  "id": "virtual-on-cyber-troopers-recomp",
+  "env": "VOCT",
+  "short": "voct",
+  "names": "VirtualOnCyberTroopersRecomp",
+  "program": "virtualon",
+  "maintainer_folder": "virtual-on-cyber-troopers-recomp",
+  "scripts": ["scripts/prepare_windows.ps1", "scripts/build_game.py"],
+  "linux_scripts": ["scripts/prepare_linux.sh"],
+  "picture": {"lines": 240, "ultrawide": false},
+  "display_hint": "Widescreen is experimental: the fights show more of the arena at the sides, with the gauges at the edges of the screen. The menus and the opening movie stay 4:3.",
+  "disc_formats": ["cue", "iso"],
+  "build_time": "a few minutes",
+  "documents": ["THIRD_PARTY_NOTICES.md", "CHANGELOG.md"],
+  "build_sources": [
+    "VERSION",
+    "satrecomp/COMMIT",
+    "games/virtualon/game.cfg",
+    "games/virtualon/src",
+    "games/virtualon/movies",
+    "tools/dev.py",
+    "scripts/build_game.py"
+  ],
+  "carried": {
+    "folders": ["scripts/", "games/", "satrecomp/", "docs/"],
+    "files": [
+      "tools/dev.py",
+      "README.md",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "VERSION"
+    ],
+    "left_out": ["satrecomp/android/"]
+  },
+  "options": [],
+  "settings": [
+    {
+      "name": "smooth",
+      "label": "Smooth motion (experimental)",
+      "page": "display",
+      "slot": 2,
+      "store": "file",
+      "file": "settings.ini",
+      "key": "features.smooth_motion",
+      "moved_from": "smooth_motion",
+      "unchanged": ["--smooth-motion=menu"],
+      "choices": [
+        {"label": "Off", "value": "0", "play": "--smooth-motion=off"},
+        {"label": "60 a second", "value": "1", "play": "--smooth-motion=60"},
+        {"label": "120 a second, for a 120 Hz screen", "value": "2", "play": "--smooth-motion=120"}
+      ],
+      "default": "0"
+    }
+  ],
+  "controls_table": {
+    "columns": ["SATURN", "KEYBOARD", "GAMEPAD"],
+    "rows": [
+      ["Directions", "Arrow keys", "D-pad"],
+      ["Start", "Enter", "Start"],
+      ["A, B, C", "Z, X, C", "West, south and east buttons"],
+      ["X, Y, Z", "A, S, D", "Left shoulder, north, right shoulder"],
+      ["L, R", "Q, E", "Triggers"]
+    ]
+  },
+  "art": {
+    "title": ["SATURN RECOMPILATION"],
+    "recomp": "lines",
+    "lines": [["VIRTUAL ON", 25, 64, "title", "action"], ["CYBER TROOPERS", 27, 116, "heading", "white"]],
+    "colors": {
+      "background": "#091124",
+      "panel": "#0d1930",
+      "input": "#14243e",
+      "white": "#eaf2fa",
+      "secondary": "#a3b7cc",
+      "accent": "#60d6f4",
+      "action": "#ffc454",
+      "action_pressed": "#eea83c",
+      "action_hover": "#ffd67c",
+      "ink": "#171b21",
+      "card_rule": "#2c4060",
+      "frame_edge": "#2c4060",
+      "field_edge": "#344c6c",
+      "sidebar_rule": "#2b3e5e",
+      "logo_mark": "#ffc454",
+      "footer": "#0f1c34",
+      "footer_rule": "#324868",
+      "disabled_text": "#8798b0",
+      "disabled_accent": "#293852",
+      "nav_current": "#183c60",
+      "nav_pressed": "#213c5e",
+      "nav_hover": "#1e3454",
+      "nav_rest": "#14243e",
+      "nav_rule": "#3d506c",
+      "button_edge": "#3c526e",
+      "hero_from": "#ff102242",
+      "hero_to": "#ff091228",
+      "hero_dots": "#2860d6f4",
+      "hero_grid": "#2860d6f4",
+      "hero_rows": "#2860d6f4",
+      "halo": "#4660d6f4",
+      "halo_edge": "#0060d6f4",
+      "ring": "#aa60d6f4",
+      "ring_light": "#c8eaf2fa",
+      "ring_red": "#e6ffc454",
+      "tick_major": "#5a60d6f4",
+      "tick_minor": "#3260d6f4",
+      "callout_line": "#aa60d6f4",
+      "callout_dot": "#e6ffc454",
+      "callout_low": "#5a60d6f4",
+      "sidebar_from": "#ff14284a",
+      "sidebar_to": "#ff0c162c",
+      "sidebar_corner": "#ff152a4e",
+      "sidebar_stripes": "#6e355680"
+    },
+    "emblem": {
+      "items": [
+        {"kind": "arc", "box": [-11, -11, 22, 22], "start": 0, "sweep": 360, "width": 2, "color": "#ff60d6f4"},
+        {"kind": "polygon", "points": [[0, -5], [4, 0], [0, 5], [-4, 0]], "color": "#ffffc454"}
+      ]
+    },
+    "picture": [
+      {"kind": "clip", "box": [345, 19, 630, 474], "items": [{"kind": "gradient", "box": [345, 19, 630, 475], "fill": [345, 19, 630, 474], "from": "#ff102242", "to": "#ff091228", "angle": 35}, {"kind": "dots", "x": [345, 975, 28], "y": [25, 493, 28], "size": 1.2, "color": "#406084b0"}, {"kind": "line", "points": [[525.7, 330], [115, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[540, 330], [170, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[554.3, 330], [225, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[568.6, 330], [280, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[582.9, 330], [335, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[597.2, 330], [390, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[611.5, 330], [445, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[625.8, 330], [500, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[640.1, 330], [555, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[654.4, 330], [610, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[668.7, 330], [665, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[683, 330], [720, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[697.3, 330], [775, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[711.6, 330], [830, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[725.9, 330], [885, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[740.2, 330], [940, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[754.5, 330], [995, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[768.8, 330], [1050, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[783.1, 330], [1105, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[797.4, 330], [1160, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[811.7, 330], [1215, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 342], [975, 342]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 358], [975, 358]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 382], [975, 382]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 416], [975, 416]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 458], [975, 458]], "width": 1, "color": "#462e5280"}, {"kind": "ellipse", "box": [758.452, 89.773, 2.4, 2.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [668.129, 101.543, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [482.065, 156.283, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [965.591, 80.741, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [836.731, 125.355, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [529.032, 185.296, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [856.602, 70.614, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [917.419, 269.871, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [770.495, 117.965, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [875.871, 100.995, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [768.086, 165.589, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [652.473, 199.255, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [385.118, 163.947, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [764.473, 155.736, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [968, 116.596, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [766.882, 35.306, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [740.989, 79.372, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [483.871, 95.247, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [357.419, 160.389, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [625.978, 224.71, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [431.484, 240.585, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [939.699, 225.804, 2.4, 2.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [922.237, 253.449, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [825.892, 93.058, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [516.387, 183.928, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [571.183, 293.957, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [946.925, 71.161, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [731.355, 87.036, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [822.882, 285.746, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [900.559, 45.159, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [565.763, 130.555, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [940.301, 92.784, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [559.742, 81.836, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [367.054, 66.782, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [531.441, 107.838, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [815.656, 276.714, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [787.355, 229.089, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [492.903, 104.553, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [361.634, 238.942, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [955.957, 244.69, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [715.699, 263.302, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [950.538, 184.475, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [807.828, 200.076, 2.4, 2.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [724.129, 163.4, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [788.559, 280.819, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [795.785, 53.097, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "glow", "box": [453, 6, 430, 340], "center": "#781e68aa", "edge": "#000e284e"}, {"kind": "ellipse", "box": [572, 310, 192, 20], "color": "#461e68aa"}, {"kind": "line", "points": [[536, 44], [564, 44]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[536, 44], [536, 72]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[536, 308], [564, 308]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[536, 308], [536, 280]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[800, 44], [772, 44]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[800, 44], [800, 72]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[800, 308], [772, 308]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "line", "points": [[800, 308], [800, 280]], "width": 2.5, "color": "#ff60d6f4"}, {"kind": "arc", "box": [572, 80, 192, 192], "start": 0, "sweep": 360, "width": 1.2, "color": "#96beeefc"}, {"kind": "arc", "box": [572, 80, 192, 192], "start": 15, "sweep": 60, "width": 6, "color": "#ff60d6f4"}, {"kind": "arc", "box": [572, 80, 192, 192], "start": 105, "sweep": 60, "width": 6, "color": "#ff60d6f4"}, {"kind": "arc", "box": [572, 80, 192, 192], "start": 195, "sweep": 60, "width": 6, "color": "#ff60d6f4"}, {"kind": "arc", "box": [572, 80, 192, 192], "start": 285, "sweep": 60, "width": 6, "color": "#ff60d6f4"}, {"kind": "arc", "box": [610, 118, 116, 116], "start": 0, "sweep": 360, "width": 1.6, "color": "#c8beeefc"}, {"kind": "line", "points": [[668, 136], [668, 56]], "width": 2, "color": "#ff96e2fa"}, {"kind": "line", "points": [[668, 216], [668, 296]], "width": 2, "color": "#ff96e2fa"}, {"kind": "line", "points": [[628, 176], [548, 176]], "width": 2, "color": "#ff96e2fa"}, {"kind": "line", "points": [[708, 176], [788, 176]], "width": 2, "color": "#ff96e2fa"}, {"kind": "polygon", "points": [[668, 154], [683, 176], [668, 198], [653, 176]], "color": "#ffffc454"}, {"kind": "line", "points": [[668, 154], [683, 176]], "width": 1.2, "color": "#c8ffecbe"}, {"kind": "line", "points": [[683, 176], [668, 198]], "width": 1.2, "color": "#c8ffecbe"}, {"kind": "line", "points": [[668, 198], [653, 176]], "width": 1.2, "color": "#c8ffecbe"}, {"kind": "line", "points": [[653, 176], [668, 154]], "width": 1.2, "color": "#c8ffecbe"}, {"kind": "polygon", "points": [[492, 163], [512, 176], [492, 189]], "color": "#ffffc454"}, {"kind": "polygon", "points": [[844, 163], [824, 176], [844, 189]], "color": "#ffffc454"}]}
+    ],
+    "icon": [
+      {"color": "#0d1930", "points": [[3, 0], [63, 0], [63, 53], [53, 63], [0, 63], [0, 4]]},
+      {"color": "#162c52", "points": [[3, 0], [51, 0], [0, 52], [0, 4]]},
+      {"color": "#ffc454", "points": [[47, 4], [59, 4], [56, 7], [44, 7]]},
+      {"color": "#60d6f4", "points": [[53, 34], [52.82034208885002, 36.74105003662108], [52.284442352070435, 39.43519994715294], [51.40147018273702, 42.036352079666884], [50.18653347947321, 44.5], [48.66042014611594, 46.783990009183135], [46.8492424049175, 48.8492424049175], [44.783990009183135, 50.66042014611594], [42.5, 52.18653347947321], [40.036352079666884, 53.40147018273702], [37.43519994715294, 54.284442352070435], [34.74105003662109, 54.82034208885002], [32, 55], [29.258949963378917, 54.82034208885002], [26.56480005284707, 54.284442352070435], [23.96364792033312, 53.40147018273703], [21.500000000000007, 52.18653347947321], [19.216009990816865, 50.66042014611594], [17.150757595082503, 48.8492424049175], [15.339579853884064, 46.78399000918314], [13.813466520526788, 44.5], [12.598529817262978, 42.036352079666884], [11.715557647929568, 39.43519994715294], [11.179657911149981, 36.74105003662109], [11, 34], [11.179657911149981, 31.258949963378914], [11.715557647929565, 28.564800052847062], [12.598529817262975, 25.963647920333116], [13.813466520526784, 23.500000000000007], [15.33957985388406, 21.216009990816865], [17.150757595082496, 19.15075759508251], [19.21600999081686, 17.339579853884068], [21.499999999999993, 15.813466520526791], [23.96364792033312, 14.598529817262975], [26.56480005284707, 13.715557647929565], [29.258949963378917, 13.179657911149981], [31.999999999999996, 13], [34.741050036621075, 13.179657911149981], [37.435199947152924, 13.715557647929565], [40.03635207966687, 14.598529817262975], [42.5, 15.813466520526788], [44.783990009183114, 17.33957985388405], [46.84924240491749, 19.1507575950825], [48.66042014611593, 21.216009990816858], [50.186533479473205, 23.499999999999993], [51.40147018273703, 25.96364792033312], [52.28444235207043, 28.564800052847048], [52.82034208885002, 31.258949963378914]]},
+      {"color": "#0d1930", "points": [[49, 34], [48.854562643354775, 36.21894526774088], [48.420739046914164, 38.39992376674285], [47.70595205269187, 40.505618350206525], [46.72243186433546, 42.5], [45.487006784951, 44.34894429314825], [44.020815280171306, 46.020815280171306], [42.34894429314825, 47.487006784951], [40.5, 48.722431864335455], [38.505618350206525, 49.70595205269187], [36.39992376674285, 50.420739046914164], [34.21894526774088, 50.854562643354775], [32, 51], [29.781054732259122, 50.854562643354775], [27.60007623325715, 50.420739046914164], [25.49438164979348, 49.70595205269188], [23.500000000000004, 48.72243186433546], [21.65105570685175, 47.487006784951], [19.979184719828694, 46.020815280171306], [18.512993215049004, 44.34894429314826], [17.27756813566454, 42.5], [16.294047947308126, 40.505618350206525], [15.57926095308584, 38.39992376674286], [15.145437356645225, 36.218945267740885], [15, 34], [15.145437356645225, 31.781054732259122], [15.57926095308584, 29.60007623325715], [16.294047947308123, 27.494381649793475], [17.277568135664538, 25.500000000000007], [18.512993215049, 23.65105570685175], [19.979184719828687, 21.979184719828698], [21.651055706851743, 20.512993215049008], [23.499999999999993, 19.277568135664545], [25.49438164979348, 18.294047947308123], [27.60007623325715, 17.57926095308584], [29.781054732259122, 17.145437356645225], [31.999999999999996, 17], [34.21894526774087, 17.14543735664522], [36.399923766742845, 17.579260953085836], [38.50561835020652, 18.294047947308123], [40.5, 19.277568135664545], [42.348944293148236, 20.512993215048994], [44.020815280171306, 21.979184719828687], [45.48700678495099, 23.651055706851743], [46.72243186433545, 25.499999999999993], [47.70595205269188, 27.49438164979348], [48.42073904691416, 29.600076233257134], [48.854562643354775, 31.781054732259122]]},
+      {"color": "#beeefc", "points": [[30.5, 7], [33.5, 7], [33.5, 21], [30.5, 21]]},
+      {"color": "#beeefc", "points": [[30.5, 47], [33.5, 47], [33.5, 61], [30.5, 61]]},
+      {"color": "#beeefc", "points": [[5, 32.5], [19, 32.5], [19, 35.5], [5, 35.5]]},
+      {"color": "#beeefc", "points": [[45, 32.5], [59, 32.5], [59, 35.5], [45, 35.5]]},
+      {"color": "#ffc454", "points": [[32, 25], [38, 34], [32, 43], [26, 34]]}
+    ]
+  }
+}

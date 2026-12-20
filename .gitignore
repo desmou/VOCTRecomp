@@ -20,7 +20,7 @@ __pycache__/
 # the reference emulator the toolkit's make setup fetches
 satrecomp/third_party/
 
-# the Windows launcher, as launcher/package.py builds it
+# the launchers, as release/package.py builds them
 dist/
 
 # a launcher update key's private half, wherever it is put
