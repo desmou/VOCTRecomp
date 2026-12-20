@@ -79,8 +79,10 @@ PAGE_ROWS = {"gameplay": 2, "controls": 3, "display": 8, "graphics": 8, "audio":
 # its number in the launchers' Item.kind.
 ITEMS = {"gradient": ({"box", "from", "to", "angle"}, {"fill"}, 0), "dots": ({"x", "y", "size", "color"}, set(), 1),
          "line": ({"points", "width", "color"}, set(), 2), "polygon": ({"points", "color"}, set(), 3),
-         "ellipse": ({"box", "color"}, set(), 4), "glow": ({"box", "center", "edge"}, set(), 5),
-         "arc": ({"box", "start", "sweep", "width", "color"}, set(), 6), "emblem": ({"at"}, set(), 7),
+         # (a glow's colours spread from its focus, the box's centre unless it names one; an arc's ellipse may be turned by
+         # turn degrees, clockwise, about its box's centre)
+         "ellipse": ({"box", "color"}, set(), 4), "glow": ({"box", "center", "edge"}, {"focus"}, 5),
+         "arc": ({"box", "start", "sweep", "width", "color"}, {"turn"}, 6), "emblem": ({"at"}, set(), 7),
          "clip": ({"box", "items"}, set(), 8),
          # (a gradient as "gradient" draws it, filling the ellipse in its fill box: a lens, a ring of metal)
          "round": ({"box", "from", "to", "angle"}, {"fill"}, 10)}
@@ -159,7 +161,9 @@ def _items(items, where, nested):
             if key in item and (not isinstance(item[key], list) or len(item[key]) != 3 or not all(map(_number, item[key]))
                                 or item[key][2] <= 0):
                 raise ValueError(f"{PROFILE}: {at}.{key} is [from, below, step]")
-        for key in ("angle", "start", "sweep", "width", "size"):
+        if "focus" in item and (not isinstance(item["focus"], list) or len(item["focus"]) != 2 or not all(map(_number, item["focus"]))):
+            raise ValueError(f"{PROFILE}: {at}.focus is [x, y]")
+        for key in ("angle", "start", "sweep", "width", "size", "turn"):
             if key in item and not _number(item[key]):
                 raise ValueError(f"{PROFILE}: {at}.{key} is a number")
         if kind == "emblem" and (not isinstance(item["at"], list) or len(item["at"]) != 4 or not all(map(_number, item["at"]))):
@@ -177,7 +181,8 @@ def _assigns(value, where, files):
 def _setting(st, where, plan):
     """One of the game's own settings, written as the console's are."""
     keys = {"name", "label", "page", "slot", "store", "choices", "default"}
-    may = {"key", "other", "automatic", "linux", "play_kept", "file", "number", "quoted", "absent", "unchanged", "moved_from"}
+    may = {"key", "other", "automatic", "linux", "play_kept", "file", "number", "quoted", "absent", "unchanged", "moved_from",
+           "moved_values"}
     if not isinstance(st, dict) or not keys <= set(st) <= keys | may:
         raise ValueError(f"{PROFILE}: {where} needs {sorted(keys)} and may have {sorted(may)}")
     _text(st["name"], f"{where}.name", r"[a-z][a-z0-9]*(_[a-z0-9]+)*")
@@ -202,6 +207,11 @@ def _setting(st, where, plan):
             _assigns(st["other"].get("sets", []), f"{where}.other.sets", files)
     if "moved_from" in st:
         _text(st["moved_from"], f"{where}.moved_from", r"[a-z][a-z0-9_]*")
+    moved = st.get("moved_values", {})
+    if moved and ("moved_from" not in st or not isinstance(moved, dict)
+                  or any(not re.fullmatch(r"-?[a-z0-9.]+", str(k)) or not re.fullmatch(r"-?[a-z0-9.]+", str(v))
+                         for k, v in moved.items())):
+        raise ValueError(f"{PROFILE}: {where}.moved_values gives, beside moved_from, each earlier value's choice value")
     if "unchanged" in st and (not isinstance(st["unchanged"], list) or
                               any(not isinstance(w, str) or not re.fullmatch(r"[a-z0-9:.=-]+", w) for w in st["unchanged"])):
         raise ValueError(f"{PROFILE}: {where}.unchanged lists RecompLauncher words that leave the setting as it is")
@@ -597,7 +607,7 @@ def disc_words(profile):
 ITEM_STRUCT = ["// A shape of the Home picture or the emblem (release/game.json art.picture, art.emblem.items). kind: 0 a gradient",
                "// (v: its box, the box it fills, its angle; colors from and to), 1 dots (v: x from, below, step, y from, below,",
                "// step, size), 2 a line (v: x1, y1, x2, y2, width), 3 a polygon (points), 4 an ellipse (v: its box), 5 a glow",
-               "// (v: its ellipse; colors centre and edge), 6 an arc (v: box, start, sweep, width), 7 the emblem (v: x, y, size,",
+               "// (v: its ellipse, its focus; colors centre and edge), 6 an arc (v: box, start, sweep, width, turn), 7 the emblem (v: x, y, size,",
                "// angle), 8 a clip to v's box until the 9 that closes it.",
                "struct Item { int kind; unsigned color, color2; float v[9]; int count; const float (*points)[2]; };"]
 
@@ -623,10 +633,13 @@ def _items_code(items, name, argb):
                 count = len(item["points"])
                 lines.append(f"inline constexpr float {points}[][2] = {{" +
                              ", ".join("{" + _float(x) + ", " + _float(y) + "}" for x, y in item["points"]) + "};")
-            elif kind in ("ellipse", "glow", "clip"):
+            elif kind in ("ellipse", "clip"):
                 v = list(item["box"])
+            elif kind == "glow":
+                box = item["box"]
+                v = box + list(item.get("focus", [box[0] + box[2] / 2, box[1] + box[3] / 2]))
             elif kind == "arc":
-                v = item["box"] + [item["start"], item["sweep"], item["width"]]
+                v = item["box"] + [item["start"], item["sweep"], item["width"], item.get("turn", 0)]
             elif kind == "emblem":
                 v = list(item["at"])
             rows.append(f"    Item{{{number}, {argb(color)}, {argb(color2)}, {{{', '.join(_float(x) for x in v)}}}, {count}, {points}}},")
@@ -974,7 +987,8 @@ def settings_header(profile=None):
             str(standard), other_text, f"core::Automatic::{automatic}", "true" if s.get("linux", True) else "false",
             "true" if s.get("play_kept", True) else "false", _c(s.get("file", "")), _c(s.get("number", "")),
             "true" if s.get("quoted") else "false", s["_absent"], _c("|".join(s.get("unchanged", []))),
-            _c(s.get("moved_from", ""))]) + "},")
+            _c(s.get("moved_from", "")),
+            _c("|".join(f"{k}={v}" for k, v in s.get("moved_values", {}).items()))]) + "},")
     lines += ["};", "}  // namespace game", ""]
     return "\n".join(lines).encode("utf-8")
 

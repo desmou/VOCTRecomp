@@ -347,7 +347,15 @@ bool move_settings(std::span<const Setting> settings, Texts& texts) {
                 there = true;
         }
         if (!there) continue;
-        const int c = choice_of(s, trim(old));
+        std::string value(trim(old));
+        for (auto pair = s.moved_values; !pair.empty();) {
+            const auto bar = pair.find('|');
+            const auto one = pair.substr(0, bar);
+            const auto eq = one.find('=');
+            if (eq != std::string_view::npos && one.substr(0, eq) == trim(old)) { value = std::string(one.substr(eq + 1)); break; }
+            pair = bar == std::string_view::npos ? std::string_view{} : pair.substr(bar + 1);
+        }
+        const int c = choice_of(s, value);
         if (c >= 0 && !file_get(s.file, text_of(texts, s.file), s.key))
             texts[std::string(s.file)] = file_set(s.file, texts[std::string(s.file)], s.key, literal_of(s, s.choices[c].value));
         launcher = without_ini(launcher, s.moved_from);

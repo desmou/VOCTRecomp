@@ -210,7 +210,10 @@ def saturn():
     profile["art"]["picture"][0]["items"] += [
         {"kind": "round", "box": [550, 68, 236, 236], "from": "#ff78969c", "to": "#ff263a40", "angle": 60},
         {"kind": "round", "box": [578, 96, 180, 180], "from": "#ff166070", "to": "#ff031016", "angle": 75},
-        {"kind": "arc", "box": [600, 100, 12, 12], "start": 0, "sweep": 360, "width": 1.4, "color": "#c8c8f4f0"}]
+        {"kind": "arc", "box": [600, 100, 12, 12], "start": 0, "sweep": 360, "width": 1.4, "color": "#c8c8f4f0"},
+        # (a ring turned about its box's centre, and a glow from a point off its centre)
+        {"kind": "arc", "box": [480, 152, 376, 88], "start": 180, "sweep": 180, "width": 2, "color": "#9646a0c4", "turn": -16},
+        {"kind": "glow", "box": [576, 104, 184, 184], "center": "#ffa8e8fa", "edge": "#ff18468e", "focus": [634, 156]}]
     return profile
 
 
@@ -344,9 +347,26 @@ class Profile(unittest.TestCase):
         self.assertIn('#define GAME_DISC_NOUN "Disc 1"', recomp_profile.linux_header(two).decode())
         self.assertIn('#define GAME_DISC_NOUN_W L"Disc 1"', recomp_profile.header(two).decode())
         self.assertIn('#define GAME_DISC_NOUN "disc"', recomp_profile.linux_header(recomp_profile.check(example())).decode())
+        # (an arc's turn and a glow's focus follow their other numbers; a glow without one spreads from its box's centre)
+        art = recomp_profile.header(two).decode()
+        self.assertIn("{480.0f, 152.0f, 376.0f, 88.0f, 180.0f, 180.0f, 2.0f, -16.0f}", art)
+        self.assertIn("{576.0f, 104.0f, 184.0f, 184.0f, 634.0f, 156.0f}", art)
+        self.assertIn("{600.0f, 100.0f, 12.0f, 12.0f, 0.0f, 360.0f, 1.4f, 0.0f}", art)
+        self.assertIn("{492.0f, 28.0f, 350.0f, 300.0f, 667.0f, 178.0f}", recomp_profile.linux_header(two).decode())
+        bad = saturn()
+        bad["art"]["picture"][0]["items"][-1]["focus"] = [634]
+        with self.assertRaises(ValueError):
+            recomp_profile.check(bad)
         settings = recomp_profile.settings_header(two).decode()
         self.assertIn('"features.smooth_motion"', settings)
-        self.assertIn('"--smooth-motion=menu", "smooth_motion"}', settings)
+        # (an earlier launcher's values that are not the game's, written as pairs; only beside moved_from)
+        moved = saturn()
+        moved["settings"][0]["moved_values"] = {"1": "0", "0": "1"}
+        self.assertIn('"smooth_motion", "1=0|0=1"}', recomp_profile.settings_header(recomp_profile.check(moved)).decode())
+        del moved["settings"][0]["moved_from"]
+        with self.assertRaises(ValueError):
+            recomp_profile.check(moved)
+        self.assertIn('"--smooth-motion=menu", "smooth_motion", ""}', settings)
         self.assertEqual([s["name"] for s in recomp_profile.settings(two)],
                          ["window", "aspect", "vsync", "scaling", "smooth", "controller"])
         self.assertEqual(recomp_profile.template([{"if": "disc:disc2", "then": ["--disc", "{disc:disc2}"]}], four, "t"),

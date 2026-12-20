@@ -143,6 +143,7 @@ void draw(Gdiplus::Graphics& g, const std::array<game::Item, N>& items) {
             GraphicsPath path;
             path.AddEllipse(v[0], v[1], v[2], v[3]);
             PathGradientBrush glow(&path);
+            glow.SetCenterPoint(PointF(v[4], v[5]));
             glow.SetCenterColor(Color(it.color));
             Color edge(it.color2);
             INT count = 1;
@@ -152,7 +153,15 @@ void draw(Gdiplus::Graphics& g, const std::array<game::Item, N>& items) {
         }
         case 6: {
             Pen pen(Color(it.color), v[6]);
-            g.DrawArc(&pen, v[0], v[1], v[2], v[3], v[4], v[5]);
+            if (v[7] != 0) {  // (turned about the box's centre)
+                const auto turned = g.Save();
+                g.TranslateTransform(v[0] + v[2] / 2, v[1] + v[3] / 2);
+                g.RotateTransform(v[7]);
+                g.DrawArc(&pen, -v[2] / 2, -v[3] / 2, v[2], v[3], v[4], v[5]);
+                g.Restore(turned);
+            } else {
+                g.DrawArc(&pen, v[0], v[1], v[2], v[3], v[4], v[5]);
+            }
             break;
         }
         case 7:

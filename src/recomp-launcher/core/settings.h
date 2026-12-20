@@ -75,6 +75,7 @@ struct Setting {
     std::span<const Assign> absent = {};  // the values a file that lacks them has (the game's own defaults)
     std::string_view unchanged;  // RecompLauncher words that leave it as it is, '|' between them ("menu")
     std::string_view moved_from;  // (a File setting) the launcher.ini key an earlier launcher kept it under (move_settings)
+    std::string_view moved_values;  // what that launcher's values are as choices: "1=0|0=1" (none: the same values)
 };
 
 // The value each setting has: a choice's value, or an Other number as text.

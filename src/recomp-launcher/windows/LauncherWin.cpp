@@ -813,9 +813,31 @@ bool open_installed_version() {
 // offering a new one: at once if it is this version or newer, after asking if it is older (the update installs this
 // launcher beside it, which then builds the game again from the disc image the installation kept). No, or an
 // installation this account no longer has, leaves the choice of a new or portable installation.
+// A Saturn launcher's Standard installation from before v2 registered nothing: one in its place is asked about the same
+// way, and Yes makes it this launcher's, as that launcher's own update does (--apply-update <its exe>).
+bool hand_over_to_earlier() {
+    const auto earlier = install::earlier_standard();
+    if (earlier.empty()) return false;
+    HANDLE file = CreateFileW(earlier.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE && GetLastError() == ERROR_SHARING_VIOLATION) {  // (a program that runs is held)
+        MessageBoxW(nullptr, GAME_APP_W L" is open. Close it, then open this launcher again to update your installation.",
+                    app_name, MB_ICONINFORMATION);
+        return true;
+    }
+    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+    auto question = std::wstring(L"An earlier version of " GAME_APP_W L" is installed on this PC, in\n") +
+        earlier.parent_path().wstring() + L"\n\nUpdate it to " LAUNCHER_VERSION_W L"? Your saves and settings are kept, and "
+        L"the game is built again once from your disc.\n\nChoose No to set up a separate installation instead.";
+    if (MessageBoxW(nullptr, question.c_str(), app_name, MB_YESNO | MB_ICONQUESTION) != IDYES) return false;
+    auto launcher = install::adopt(earlier);
+    if (launcher.empty()) return false;
+    bundle::open_launcher(launcher);
+    return true;
+}
+
 bool hand_over_to_installation() {
     auto installed = install::registered();
-    if (!installed.build) return false;
+    if (!installed.build) return hand_over_to_earlier();
     if (installed.build >= LAUNCHER_BUILD_NUMBER) return open(installed.exe);
     if (FindWindowW(bundle::window_class().c_str(), nullptr)) {
         MessageBoxW(nullptr, GAME_APP_W L" is open. Close it, then open this launcher again to update your installation.",

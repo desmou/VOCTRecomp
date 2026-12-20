@@ -289,6 +289,15 @@ int main() {
         CHECK(!core::move_settings(moved_table, old));
         core::Texts both{{"launcher", "smooth_motion=2\n"}, {"settings.ini", "[features]\nsmooth_motion=0\n"}};
         CHECK(core::move_settings(moved_table, both) && both["launcher"].empty() && both["settings.ini"] == "[features]\nsmooth_motion=0\n");
+        // an earlier launcher's values that are not the game's: its 1 (on) is the game's 0 (on)
+        static constexpr Choice on_choices[] = {{"On", "0"}, {"Off", "1"}};
+        static constexpr Setting inverted[] = {
+            {"movies", "Movies", 3, 2, Store::File, "features.movie_pictures", on_choices, 0, {}, core::Automatic::None, true,
+             true, "settings.ini", "", false, {}, "", "playstation_movies", "1=0|0=1"},
+        };
+        core::Texts on{{"launcher", "playstation_movies=1\n"}, {"settings.ini", ""}}, off{{"launcher", "playstation_movies=0\n"}, {"settings.ini", ""}};
+        CHECK(core::move_settings(inverted, on) && on["settings.ini"] == "[features]\nmovie_pictures=0\n");
+        CHECK(core::move_settings(inverted, off) && off["settings.ini"] == "[features]\nmovie_pictures=1\n");
     }
 
     std::printf("%d checks, %d failed\n", checks, failures);

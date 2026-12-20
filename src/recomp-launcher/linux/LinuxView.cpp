@@ -186,7 +186,7 @@ void items(const std::array<game::art::Item, N>& list, Place place, float size) 
             auto points = ring(v[0], v[1], v[2], v[3], 96);
             draw->PrimReserve(int(points.size()) * 3, int(points.size()) + 1);
             const ImDrawIdx base = static_cast<ImDrawIdx>(draw->_VtxCurrentIdx);
-            draw->PrimWriteVtx(place(v[0] + v[2] / 2, v[1] + v[3] / 2), uv, col(it.color));
+            draw->PrimWriteVtx(place(v[4], v[5]), uv, col(it.color));  // (the focus)
             for (const auto& point : points) draw->PrimWriteVtx(point, uv, col(it.color2));
             for (int i = 0, n = int(points.size()); i < n; ++i) {
                 draw->PrimWriteIdx(base);
@@ -202,10 +202,12 @@ void items(const std::array<game::art::Item, N>& list, Place place, float size) 
             const int steps = std::max(2, int(std::ceil(std::min(std::abs(v[5]) / 2, std::max(8.0f, length / 2)))));
             std::vector<ImVec2> points;
             const bool whole = std::abs(v[5]) >= 360;  // (a whole ellipse's line is closed, without a seam)
+            const float tc = std::cos(v[7] * pi / 180), ts = std::sin(v[7] * pi / 180);  // (turned about the box's centre)
             for (int i = 0; i <= steps - (whole ? 1 : 0); ++i) {
                 const float angle = (v[4] + v[5] * i / steps) * pi / 180;
                 const float t = std::atan2(a * std::sin(angle), b * std::cos(angle));
-                points.push_back(place(cx + a * std::cos(t), cy + b * std::sin(t)));
+                const float x = a * std::cos(t), y = b * std::sin(t);
+                points.push_back(place(cx + x * tc - y * ts, cy + x * ts + y * tc));
             }
             stroke(points, col(it.color), v[6] * size, whole);
             break;
