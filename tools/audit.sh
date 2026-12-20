@@ -14,8 +14,10 @@ git ls-files | grep -v '^satrecomp/' > "$LIST"
 
 fail=0
 check() { if [ -n "$2" ]; then echo "AUDIT FAIL: $1"; echo "$2" | head -10; fail=1; else echo "ok: $1"; fi; }
-# (this script names the things it looks for, so it is not searched itself)
-grep_files() { grep -v '^tools/audit\.sh$' "$LIST" | tr '\n' '\0' | xargs -0 grep -nIE "$@" 2>/dev/null || true; }
+# (this script names the things it looks for, so it is not searched itself; nor are the shared launcher's copy, another
+# project's kept byte for byte and checked against its record by tests/test_shared_launcher.py, and the licenses in
+# release/notices/, which are kept word for word, their authors' addresses included)
+grep_files() { grep -vE '^(tools/audit\.sh|src/recomp-launcher/.*|release/notices/.*)$' "$LIST" | tr '\n' '\0' | xargs -0 grep -nIE "$@" 2>/dev/null || true; }
 
 check "no game, disc, BIOS, save or archive file types" \
     "$(grep -iE '\.(bin|cue|iso|chd|ccd|img|sub|mdf|mds|gdi|rom|bkr|sav|srm|state|str|xa|cpk|zip|7z|rar|key)$' "$LIST" || true)"

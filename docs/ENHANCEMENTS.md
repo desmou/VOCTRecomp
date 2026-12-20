@@ -12,7 +12,7 @@ with the question and a recommendation.
 | 0 | The input recordings: the setup's, and a second through to the ending | Done |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done ([WIDESCREEN.md](WIDESCREEN.md)) |
-| 3 | Smooth motion | Done in 0.1.1, marked experimental ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included, on the launcher's Options page too; the 2D marks and split-screen versus stay at 30 |
+| 3 | Smooth motion | Done in 0.1.1, marked experimental ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)): 60 or 120 a second, the floor included, on the launcher's Display page too; the 2D marks and split-screen versus stay at 30 |
 | 4 | FPS counter | Done: it reads right; its panel covers the round's timer |
 | 5 | Custom soundtrack | Done ([SOUNDTRACK.md](SOUNDTRACK.md)) |
 | 6 | The Twin Stick | Done: the game asks for it; a gamepad and the keyboard play as one |
@@ -47,8 +47,9 @@ States: Not started, Under way, Done, Stopped (with the reason, and the question
 
 It follows STHARecomp, except where the plan said to take Mega Man 8 Recomp's way:
 
-- **The launcher updates itself** as Mega Man 8 Recomp's does: `launcher/appcast.py` makes a signed
-  feed, checked against `launcher/update-key.pub`, a key of this port's own.
+- **The launcher updates itself** as Mega Man 8 Recomp's does: since 0.1.2 the shared launcher's
+  `release/update_tools.py sign` makes a signed feed, checked against `release/update-public-key.txt`, a key
+  of this port's own.
 - **The README** is written in Mega Man 8 Recomp's voice and order, and so is the CHANGELOG.
 - **Rumble** uses Mega Man 8 Recomp's lengths, and **widescreen** puts the gauges at the screen's
   edges, as Mega Man 8 Recomp's does.

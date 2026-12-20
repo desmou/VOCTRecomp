@@ -3,7 +3,7 @@
 Part of [Virtual On: Cyber Troopers Recomp](../README.md).
 
 Experimental, and off unless asked for. The game draws its fights at 30 pictures a second, as it did
-on the Saturn. Turn on Smooth motion on the launcher's Options page or the Display page of the menu
+on the Saturn. Turn on Smooth motion on the launcher's Display page or the Display page of the menu
 that Esc opens, or start the game with `--features smooth_motion=1`. The game then draws a picture
 between each two of its own, so the robots, their shots, the camera and the floor move 60 times a
 second. `smooth_motion=2` draws three in between, for 120 a second on a screen of 120 Hz or more:

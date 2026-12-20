@@ -31,7 +31,7 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   Rumble on the Controls page of the menu turns it off ([docs/RUMBLE.md](docs/RUMBLE.md)).
 - **Widescreen (experimental).** The fights fill a 16:9 picture, with more of the arena at both sides,
   and in the arcade mode the gauges move to the screen's edges. The menus and the movie stay 4:3. Off
-  by default: Widescreen on the launcher's Options page or the menu's Display page, or `--widescreen`.
+  by default: Aspect ratio on the launcher's Display page or Widescreen on the menu's Display page, or `--widescreen`.
   The known issues are in [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
 - **The Twin Stick on a gamepad.** Sega made a pair of joysticks for this game. Answer TWIN STICK to the
   game's first question, and a gamepad's two sticks are the two levers, its triggers and shoulder
@@ -44,7 +44,7 @@ Each can be turned off. With everything off the game runs as it did on the Satur
 - **Smooth motion (experimental).** The fights at 60 pictures a second, or 120 for a screen of 120 Hz
   or more, from the game's 30: the game itself draws the pictures in between, with the robots, their
   shots, the camera and the floor part of the way. Off by default: Smooth motion on the launcher's
-  Options page or the menu's Display page. The newest picture is seen a frame later, the lock-on marks
+  Display page or the menu's Display page. The newest picture is seen a frame later, the lock-on marks
   and gauges stay at 30, and split-screen versus keeps its 30. At 120 a slower computer may slow the
   game while things move; 60 keeps its speed: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner: the pictures sent to the screen, the
@@ -255,7 +255,9 @@ been offered to satrecomp.
 | `tools/dev.py` | The build steps for a system without make, `prepare` for a fresh tree, and `launcher` |
 | `tools/devsaves.py` | Save states at each arcade stage and the other places the recordings reach, and the game's own save file |
 | `scripts/` | A player's setup, with no window and no questions: `prepare_windows.cmd` (Windows) and `prepare_linux.sh` (Linux) find or fetch the build tools, and `build_game.py` builds the game from a disc image |
-| `launcher/` | The Windows and Linux launchers, which carry the sources and run that setup, `package.py`, which builds them, and `appcast.py`, which signs the update feed ([docs/LAUNCHER.md](docs/LAUNCHER.md)) |
+| `release/` | This game's part of the launchers (`game.json`: its names, colours, pictures and settings), `package.py`, which builds them, `update_tools.py`, which signs the update feed, the release checks, the notes and the update key's public half ([docs/LAUNCHER.md](docs/LAUNCHER.md)) |
+| `src/recomp-launcher/` | The shared launcher, which carries the sources and runs that setup, taken whole by `scripts/update_launcher.py` (`src/recomp-launcher.txt` records the commit). Never changed here. |
+| `tests/` | The shared launcher's checks of this game |
 | `recomplauncher.json` | What [RecompLauncher](https://recomplauncher.com) needs to know to set the game up and start it |
 | `tools/audit.sh` | Checks that nothing from the game, and no personal path, is among the tracked files; CI runs it |
 

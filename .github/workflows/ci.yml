@@ -2,8 +2,9 @@
 # Checks every push and pull request without the game: nothing from it is in the repository, so it
 # cannot be played here. It audits the files (tools/audit.sh) and builds, on Linux, macOS and Windows,
 # the program with no translated code and the toolkit's launcher, and starts both: the program lists
-# its features and the launcher draws its pages to pictures. It also builds the player's Linux launcher
-# (launcher/package.py, docs/LAUNCHER.md), checks what RecompLauncher would pick from it, and starts it.
+# its features and the launcher draws its pages to pictures. It also runs the shared launcher's checks of this game,
+# builds the player's launchers (release/package.py, docs/LAUNCHER.md), checks what RecompLauncher would pick from
+# them, and starts the Linux one.
 # The checks that play the game need its disc (CONTRIBUTING.md: Checking a change).
 # (After satrecomp's own workflow, whose packages and SDL 3 these are.)
 name: CI
@@ -98,61 +99,47 @@ jobs:
             python tools/dev.py launcher -- --screenshot smoke/page
           test "$(ls smoke/page*.png | wc -l)" -ge 3
 
-  linux-launcher:
-    runs-on: ubuntu-22.04
-    env:
-      PACK_URL: https://github.com/TechnicallyComputers/retcomm-toolchains/releases/download/v1.0.14/cmake-clang-v1-linux-x64.zip
-      PACK_SHA256: 597c8d343a3cf02ba6f6b2ae7cf6fe2fef125dde8feff62a144e8dd3da3d484e
+  launcher-windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: The Linux build-tool pack (cached)
-        id: pack
-        uses: actions/cache@v4
+      - uses: actions/setup-python@v5
         with:
-          path: ~/pack-zip
-          key: cmake-clang-v1-linux-x64-${{ env.PACK_SHA256 }}
-      - name: The Linux build-tool pack (downloaded)
-        if: steps.pack.outputs.cache-hit != 'true'
+          python-version: "3.12"
+      - run: python release/package.py --check
+      - run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Release files
+        shell: bash
         run: |
-          mkdir -p ~/pack-zip
-          curl -fsSL --http1.1 --retry 4 --retry-delay 3 -o ~/pack-zip/pack.zip "$PACK_URL"
-      - name: Build the Linux launcher
+          python release/package.py --fetch-windows-tools --output ci-dist
+          python release/check_release.py ci-dist/*/
+
+  launcher-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: python3 -m unittest discover -s tests -p 'test_*.py'
+      # The Linux archive alone, unpacked and started on Linux, where its file modes are what players get.
+      - name: Linux archive
         run: |
-          echo "$PACK_SHA256  $HOME/pack-zip/pack.zip" | sha256sum -c -
-          unzip -q ~/pack-zip/pack.zip -d ~/pack
-          . ~/pack/env.sh
-          VOCT_LINUX_PACK=~/pack python launcher/package.py --system linux --output dist
-      - name: What RecompLauncher would pick from it
-        run: |
-          # (the folder the build made, whatever is in it: package.py checked it too, before finishing it)
-          test "$(ls -d dist/*/ | wc -l)" -eq 1
-          python3 launcher/release_check.py dist/*/ --systems linux
-          python3 launcher/release_check.py --self-test
-      - name: Start it
-        run: |
+          python3 release/package.py --linux-only --output ci-dist
+          python3 release/check_release.py ci-dist/*/ --platforms linux-x64
+          mkdir "$RUNNER_TEMP/unpacked"
+          tar -xzf ci-dist/*/*-Linux-x64.tar.gz -C "$RUNNER_TEMP/unpacked"
+          "$RUNNER_TEMP"/unpacked/Virtual-On-Cyber-Troopers-Recomp/virtual-on-cyber-troopers-recomp help
           mkdir -p smoke
-          tar -xzf dist/*/Virtual-On-Cyber-Troopers-Recomp-v*-Linux-x64.tar.gz -C smoke
-          test -x smoke/Virtual-On-Cyber-Troopers-Recomp-Linux-x64
-          # (every Linux program recomplauncher.json starts is there, unpacked, and runnable)
-          python3 - <<'PY'
-          import json, os
-          profile = json.load(open("smoke/recomplauncher.json"))
-          for step in ("start", "prepare"):
-              linux = [n for n in profile[step]["program"] if not n.lower().endswith(".exe")]
-              assert linux, f"{step}.program lists no Linux program"
-              for n in linux:
-                  path = os.path.join("smoke", n)
-                  assert os.path.isfile(path) and os.access(path, os.X_OK), f"{step}.program {n} isn't there to run"
-          PY
-          VOCT_DATA="$PWD/smoke/data" smoke/Virtual-On-Cyber-Troopers-Recomp-Linux-x64 --screenshot smoke/page
-          test "$(ls smoke/page-*.png | wc -l)" -eq 4
-          # (with no disc, a setup says so and stops)
-          if VOCT_DATA="$PWD/smoke/data" smoke/Virtual-On-Cyber-Troopers-Recomp-Linux-x64 --prepare-content > smoke/prepare.txt; then exit 1; fi
-          grep -q "Choose your Virtual On: Cyber Troopers (USA) Saturn disc image" smoke/prepare.txt
+          # (a home of its own: the pages of a launcher that is not set up yet)
+          HOME="$RUNNER_TEMP/home" SDL_VIDEO_DRIVER=dummy SDL_AUDIODRIVER=dummy \
+            "$RUNNER_TEMP"/unpacked/Virtual-On-Cyber-Troopers-Recomp/virtual-on-cyber-troopers-recomp --screenshot smoke/page
+          test "$(ls smoke/page-*.png | wc -l)" -eq 5
       - uses: actions/upload-artifact@v4
         with:
           name: linux-launcher
           path: |
-            dist/*/Virtual-On-Cyber-Troopers-Recomp-v*-Linux-x64.tar.gz
+            ci-dist/*/Virtual-On-Cyber-Troopers-Recomp-v*-Linux-x64.tar.gz
             smoke/page-*.png
           retention-days: 7

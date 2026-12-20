@@ -5,8 +5,8 @@
 > [Known issues](#known-issues). The launcher and the game's menu mark the option "experimental".
 > With it off the game is drawn as on the Saturn.
 
-Part of [Virtual On: Cyber Troopers Recomp](../README.md). Off unless asked for: Widescreen on the
-launcher's Options page, Aspect ratio in RecompLauncher's settings, Widescreen on the Display page of
+Part of [Virtual On: Cyber Troopers Recomp](../README.md). Off unless asked for: Aspect ratio on the
+launcher's Display page or in RecompLauncher's settings, Widescreen on the Display page of
 the menu that Esc opens, or `--widescreen` when the game is started by hand. It needs the graphics
 card's renderer (the default). The fights then fill a 16:9 picture, with more of the arena at both
 sides and the gauges at the edges of the screen.
