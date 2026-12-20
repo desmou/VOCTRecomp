@@ -1,12 +1,13 @@
 # recomp-launcher
 
-The launcher of desmou's PlayStation 2 recompilations, shared by every game that uses it: one place to fix the
-launcher, its installer, the Linux launcher and the release tools, instead of one copy per game. Mega Man X7 Recomp,
-Galerians: Ash Recomp, Mega Man X8 Recomp and Contra: Shattered Soldier Recomp use it. Each game still ships its own
-launcher, named and drawn as before, with its own settings.
+The launcher of desmou's recompilations, shared by every game that uses it: one place to fix the launcher, its
+installer, the Linux launcher and the release tools, instead of one copy per game. Mega Man X7 Recomp, Galerians: Ash
+Recomp, Mega Man X8 Recomp and Contra: Shattered Soldier Recomp use it. Each game still ships its own launcher, named
+and drawn as before, with its own settings.
 
-Version 2 (this branch, in progress) is one launcher for every console the recompilations run on: docs/V2.md holds the
-decisions, the layout and the order of the work.
+Version 2 (2.0.0 on, on `main`) is one launcher for every console the recompilations run on (PlayStation 2, Saturn,
+PlayStation): docs/V2.md holds its decisions, the layout and the order of the work. A game on a 1.x tag moves to it
+with its next release; the 1.x tags get no new work.
 
 | Folder | What |
 | --- | --- |
@@ -66,10 +67,14 @@ update-public-key.txt, launcher-catalogs.json, public-files.sha256), `recomplaun
 | `display_hint` | | The text under the Display page's settings |
 | `graphics_hint`, `setup_space` | | Optional: the text under the Graphics tab's settings (above the console's note), and the Setup Guide's space needed (`about 2 GB beyond the disc image`) |
 | `disc_formats` | `["iso"]` | `["iso"]`, `["cue", "bin", "iso"]` when the game's setup also reads a CUE with its BIN, or `["cue", "chd"]`: the Choose ISO… or Choose disc… button, the file chooser, Home's line and the guide follow it |
-| `discs` | | Optional: the discs the game takes, each `name` (the templates' `{disc:name}`), `label`, `products`, a Saturn header's `number` and `required`; without it one disc, the game's |
+| `discs` | | Optional: the discs the game takes, each `name` (the templates' `{disc:name}`), `label`, `products`, a Saturn header's `number` and `required`; for a console that gives each disc its own arguments, `setup` and `play` (`{path}`: its image), `env`, `legacy` (earlier launcher.ini keys) `missing` and `chosen` (the status line's texts while it is not found, and while it is the one chosen); without it one disc, the game's. Of several, the first one's label is what the player is asked to choose ("your <disc> Disc 1") |
+| `chosen_in_drive` | | Optional, for a game of several discs read while it runs: the disc chosen is given first, in the first disc's place (it is in the drive as the game starts), and the first disc in its place |
+| `controls_table` | | Optional: a table of the console's buttons on the Controls page in place of the device cards: `columns` (three or four headings) and `rows` (one to nine, a cell each; a cell may be blank), and with four columns its `layout` (`x` and `widths` of each column, the headings' y `heading`, the first row's `first`, the rows' `step`, the first rule's `rule`) |
+| `build_sources`, `carried` | | Optional: the files whose digest names the build folder, and the folders and files the launchers carry as the game's source (`folders`, `files`, `left_out`), for a game without a `source_bundle` |
 | `console` | `ps2` | Optional: the console (`consoles/<console>.json`); `ps2` when left out |
 | `build_time` | `a few minutes` | How long the first build takes, in the Setup Guide |
 | `documents` | | Optional: files the release archives carry beside README.md (`VERIFICATION.md`, `tests/verify_player.py`, …) |
+| `editions` | | Optional, for a console whose games keep a memory card file: mods of the disc that setup also builds, each `{id, name, folder, memory_card}`. The game's setup names the one it built on the `ready` marker's second line (empty or `retail`: the disc itself); the launcher then gives the console's commands that mod's `{game_data}` (`folder` in the player's folder, where its keys.ini, seeded with the disc's, and its quick saves are) and `{memory_card}`, names it on Home, and accepts a mod's `.xdelta` patch besides a disc image: setup gets `{patch}` (the `patch` condition) with the disc's build the installation kept, or the disc the player chooses next. With editions, Set up from disc or patch… stays available after a build, so either may replace the other; `--prepare PATCH [IMAGE]` (Windows) and `setup <patch.xdelta> [<disc>]` (Linux) set up a mod from the command line |
 | `options` | motion blur | The game's own on/off settings: `name` (the keys.ini line and the `--name=on\|off` Play option), `label`, `page` (the tab it goes on: `Gameplay` or `Controls`, at most two each; `Graphics`, at most three; `Interface`, at most four; `Audio` or `Accessibility`, at most six, and those tabs show only then; never `Display`, which is full), `default`, `choices` (`[value, label]` in list order) and an optional `menu` word for the Linux help |
 | `settings` | | Optional: more settings, written as the console's are (`core::Setting`), each on a tab (`page`: `gameplay`, `controls`, `display`, `graphics`, `audio`, `interface` or `accessibility`, docs/SETTINGS.md): one kept in the game's own TOML files (`store` `file`) says what each choice writes (`sets`, `[file, path, literal]`) and how it is recognised (`match`; `!x` is anything else), and what the game takes when its files do not say (`absent`). A path is `table.key`, or `@package/feature.key` for a mod's feature in a `[[feature]]` block |
 | `art` | | `title` (the two lines above RECOMP, or three with `recomp` `inline`), `recomp` (`large`: RECOMP as the title's third line; `small`: a line in the kicker's type; `inline`: after the title's third line, in the kicker's type), `colors` (every colour the launcher draws: `#rrggbb`, or `#aarrggbb` for the artwork), `emblem` (`shapes` and `lines` around 0,0, or around an optional `origin`; or `items`, shapes as `picture`'s), `hero` (Home's picture: the gradient's `angle`, the `emblems` placed on it as `[x, y, size, angle]`, and `backdrop` shapes behind its grid) or `picture` (Home's picture whole, as a list of shapes: `gradient`, `dots`, `line`, `polygon`, `ellipse`, `glow`, `arc`, `emblem`, and `clip` holding its own) and `icon` (facets on a 64-unit square) |

@@ -312,11 +312,11 @@ void hero() {
 }
 
 // A game's table of its console's buttons (game::commands::controls_rows) in place of the device cards: a rule above each
-// row and below the last.
-constexpr int table_top = 128, table_rows = 162, table_step = 34;
+// row and below the last (where game::commands::controls_* put them).
 [[maybe_unused]] void controls_table() {
     for (size_t row = 0; row <= game::commands::controls_rows.size(); ++row)
-        line(col(theme::card_rule), 1, 373, float(table_rows - 2 + int(row) * table_step), 947, float(table_rows - 2 + int(row) * table_step));
+        line(col(theme::card_rule), 1, 373, float(game::commands::controls_rule + int(row) * game::commands::controls_step), 947,
+             float(game::commands::controls_rule + int(row) * game::commands::controls_step));
 }
 // The Controls page's two cards: a keyboard and a controller, drawn in lines.
 [[maybe_unused]] void input_devices() {
@@ -419,13 +419,14 @@ void surface() {
     } else {
         print(374, 49, 554, 45, heading_font, 31, name_of(page), white);
         if (page == Page::Controls && !game::commands::controls_rows.empty()) {
-            static const int x[] = {376, 536, 696}, w[] = {150, 150, 250};
-            for (int c = 0; c < 3; ++c)
-                print(x[c], table_top, w[c], 30, mono_font, 14, std::string(game::commands::controls_columns[c]), cyan);
-            for (size_t row = 0; row < game::commands::controls_rows.size(); ++row)
-                for (int c = 0; c < 3; ++c)
-                    print(x[c], table_rows + int(row) * table_step, w[c], 30, body_font, 15,
-                          std::string(game::commands::controls_rows[row].cells[c]), c ? white : secondary);
+            using namespace game::commands;
+            const int high = std::min(30, controls_step);
+            for (size_t c = 0; c < controls_columns.size(); ++c)
+                print(controls_x[c], controls_heading, controls_widths[c], 30, mono_font, 14, std::string(controls_columns[c]), cyan);
+            for (size_t row = 0; row < controls_rows.size(); ++row)
+                for (size_t c = 0; c < controls_columns.size(); ++c)
+                    print(controls_x[c], controls_first + int(row) * controls_step, controls_widths[c], high, body_font, 15,
+                          std::string(controls_rows[row].cells[c]), c ? white : secondary);
         } else if (page == Page::Controls) {
             print(392, 185, 238, 30, action_font, 19, "Keyboard & mouse", white);
             print(678, 185, 238, 30, action_font, 19, "Controller", white);
@@ -437,7 +438,7 @@ void surface() {
 
 int controls_bottom() {
     if constexpr (!game::commands::controls_rows.empty())
-        return table_rows - 2 + int(game::commands::controls_rows.size()) * table_step;
+        return game::commands::controls_rule + int(game::commands::controls_rows.size()) * game::commands::controls_step;
     return device_cards_bottom;
 }
 

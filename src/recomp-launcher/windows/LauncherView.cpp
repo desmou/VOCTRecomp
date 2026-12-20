@@ -197,12 +197,12 @@ void emblem(Gdiplus::Graphics& g, float x, float y, float size, float angle) {
 }
 
 // A game's table of its console's buttons (game::commands::controls_rows), in place of the device cards: a rule above
-// each row and below the last; the words are printed with the page's text.
-constexpr int table_top = 128, table_rows = 162, table_step = 34;
+// each row and below the last (where game::commands::controls_* put them); the words are printed with the page's text.
 [[maybe_unused]] void controls_table(Gdiplus::Graphics& g) {
+    using namespace game::commands;
     const auto edge = tint(color(theme::card_rule, COLOR_WINDOWTEXT));
-    for (size_t row = 0; row <= game::commands::controls_rows.size(); ++row)
-        line(g, edge, 1, 373, float(table_rows - 2 + int(row) * table_step), 947, float(table_rows - 2 + int(row) * table_step));
+    for (size_t row = 0; row <= controls_rows.size(); ++row)
+        line(g, edge, 1, 373, float(controls_rule + int(row) * controls_step), 947, float(controls_rule + int(row) * controls_step));
 }
 
 [[maybe_unused]] void input_devices(Gdiplus::Graphics& g) {
@@ -510,13 +510,14 @@ void draw_surface(HDC dc) {
     } else {
         print(dc, 374, 49, 554, 45, heading_font, name_of(page), white);
         if (page == Page::Controls && !game::commands::controls_rows.empty()) {
-            static const int x[] = {376, 536, 696}, w[] = {150, 150, 250};
-            for (int c = 0; c < 3; ++c)
-                print(dc, x[c], table_top, w[c], 30, mono_font, widen(game::commands::controls_columns[c]).c_str(), cyan);
-            for (size_t row = 0; row < game::commands::controls_rows.size(); ++row)
-                for (int c = 0; c < 3; ++c)
-                    print(dc, x[c], table_rows + int(row) * table_step, w[c], 30, body_font,
-                          widen(game::commands::controls_rows[row].cells[c]).c_str(), c ? white : secondary);
+            using namespace game::commands;
+            const int high = std::min(30, controls_step);
+            for (size_t c = 0; c < controls_columns.size(); ++c)
+                print(dc, controls_x[c], controls_heading, controls_widths[c], 30, mono_font, widen(controls_columns[c]).c_str(), cyan);
+            for (size_t row = 0; row < controls_rows.size(); ++row)
+                for (size_t c = 0; c < controls_columns.size(); ++c)
+                    print(dc, controls_x[c], controls_first + int(row) * controls_step, controls_widths[c], high, body_font,
+                          widen(controls_rows[row].cells[c]).c_str(), c ? white : secondary);
         } else if (page == Page::Controls) {
             print(dc, 392, 185, 238, 30, action_font, L"Keyboard & mouse", white);
             print(dc, 678, 185, 238, 30, action_font, L"Controller", white);
@@ -653,7 +654,7 @@ void change_page(Page which) {
 Page current_page() { return page; }
 int controls_bottom() {
     if constexpr (!game::commands::controls_rows.empty())
-        return table_rows - 2 + int(game::commands::controls_rows.size()) * table_step;
+        return game::commands::controls_rule + int(game::commands::controls_rows.size()) * game::commands::controls_step;
     return device_cards_bottom;
 }
 void set_install_state(bool installed, bool current, bool standalone, bool portable) {

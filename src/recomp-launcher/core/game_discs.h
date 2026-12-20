@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 namespace game_discs {
@@ -66,23 +67,43 @@ inline std::vector<core::disc::Placed> placed(const core::disc::Chosen& discs) {
     if (!there(discs.chosen)) return {};
     return core::disc::place(discs.chosen, wants(), discs.by_hand, formats());
 }
+// A game whose chosen disc is the one in the drive as it starts (chosen_in_drive): that disc trades places with the
+// first disc for what they are given as. The Build page's list and the status line keep where each was found.
+inline std::vector<core::disc::Placed> in_drive(std::vector<core::disc::Placed> found, const fs::path& chosen) {
+    if (!game::commands::chosen_in_drive) return found;
+    const std::string first(game::commands::discs[0].name);
+    core::disc::Placed *own = nullptr, *at_first = nullptr;
+    for (auto& p : found) {
+        if (p.image == chosen && !own) own = &p;
+        if (p.name == first) at_first = &p;
+    }
+    if (!own || own == at_first) return found;
+    if (at_first) std::swap(own->image, at_first->image), std::swap(own->by_hand, at_first->by_hand);
+    else own->name = first;
+    return found;
+}
 // What each disc is given as, for a setup from `chosen` (setup_path: how setup is given a path) and for the game
 // (play_path); the discs added by hand go with it.
 inline core::disc::Given given(core::disc::Chosen discs, const fs::path& chosen, const core::disc::PathText& setup_path,
                                const core::disc::PathText& play_path) {
     discs.chosen = chosen;
-    return core::disc::given(placed(discs), wants(), items(), chosen, setup_path, play_path);
+    return core::disc::given(in_drive(placed(discs), chosen), wants(), items(), chosen, setup_path, play_path);
 }
-// The status line's note: the first disc the game takes that was not found, with the profile's words for it.
+// The status line's note: the profile's words for the disc chosen, then for the first disc the game takes that was not
+// found.
 inline std::string note(const core::disc::Chosen& discs) {
     if (!in_play || !several || !there(discs.chosen)) return {};
     auto found = placed(discs);
+    std::string out;
+    for (const auto& d : game::commands::discs)
+        for (const auto& p : found)
+            if (p.name == d.name && p.image == discs.chosen && out.empty()) out = std::string(d.chosen);
     for (const auto& d : game::commands::discs) {
         bool here = false;
         for (const auto& p : found) here = here || p.name == d.name;
-        if (!here && !d.missing.empty()) return std::string(d.missing);
+        if (!here && !d.missing.empty()) return out + (out.empty() ? "" : " ") + std::string(d.missing);
     }
-    return {};
+    return out;
 }
 // The Build page's list: each disc, and where it was found (the one chosen, one added by hand, one beside it) or not.
 inline std::vector<std::string> listing(const core::disc::Chosen& discs) {

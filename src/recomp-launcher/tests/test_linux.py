@@ -29,16 +29,18 @@ RUNS = os.name != "nt" or bool(WSL)
 RUNTIME_ID = "0123456789abcdef"
 
 # The setup worker's stand-in: it records how it was started and makes a build the launcher takes as ready, whose game
-# is a stand-in too. A disc image that reads "wrong" is refused as the real worker refuses one.
+# is a stand-in too. A disc image that reads "wrong" is refused as the real worker refuses one; with a mod's patch the
+# build is that mod's (test_profile.with_other_tabs: hard20, on the ready marker's second line).
 WORKER = r"""#!/usr/bin/env bash
 set -e
 { printf 'worker %s\n' "$*"; printf 'cwd %s\ntools %s\npid %s\n' "$PWD" "${EXQ_TOOL_CACHE:-}" "$$"; } >> "$EXQ_TEST_RECORD"
-root= image= reuse=
+root= image= reuse= patch=
 while [ $# -gt 0 ]; do
   case "$1" in
     --build-root) root="$2"; shift ;;
     --image) image="$2"; shift ;;
     --reuse) reuse="$2"; shift ;;
+    --patch) patch="$2"; shift ;;
     --check-tools) echo "Every tool is there."; exit 0 ;;
   esac
   shift
@@ -60,6 +62,7 @@ echo "frame limit reached"
 GAME
 chmod +x "$region/build/native-exq/ps2run"
 echo SLES-12345 > "$region/ready"
+[ -z "$patch" ] || echo hard20 >> "$region/ready"
 echo "progress 1 Ready to play"
 """
 # The same for a Saturn game read while it runs: its build is the program alone, the discs given to it as it starts.
@@ -384,6 +387,51 @@ for name in [n for n in vars(LinuxLauncher) if n.startswith("test_")]:
 
 @unittest.skipUnless(TOOLS and compiler() and RUNS,
                      "set RECOMP_LAUNCHER_LINUX_TOOLS, a Linux-targeting clang++ and (on Windows) RECOMP_LAUNCHER_WSL")
+class EditionLauncher(LinuxLauncher):
+    """The program of a made-up game with a mod setup also builds (test_profile.with_other_tabs: Hard Mode 2.0, folder
+    Hard Mode, card exq_hard.ps2), from the mod's patch on the disc's kept build or on a disc given with it."""
+    shape = staticmethod(test_profile.with_other_tabs)
+
+    def test_commands(self):
+        usage = self.sh("mod", '"$D/$P" help')
+        self.assertIn("example-quest-recomp setup <patch.xdelta> [<disc.cue|.bin|.iso>] [--portable] [--no-shortcut]", usage)
+        self.assertIn("(Hard Mode 2.0)", usage)
+
+    def test_the_mod_from_its_patch(self):
+        data = f"{self.root}/mod/dl/Data"  # (Portable, so that the window below is the installation's)
+        region = f"{data}/Installations/{RUNTIME_ID}/SLES-12345"
+        self.sh("mod", 'printf patch > "$D/mod.xdelta"; "$D/$P" setup --portable --no-shortcut "$D/disc.cue"; "$D/$P" play --scale=3')
+        # The patch alone goes on the disc's own build.
+        self.assertIn("Ready.", self.sh("mod", '"$D/$P" setup --no-shortcut "$D/mod.xdelta"'))
+        self.assertIn(f"--reuse {region} --patch {self.root}/mod/dl/mod.xdelta", self.sh("mod", 'cat "$R"'))
+        self.assertEqual(self.sh("mod", f'tail -1 "{region}/ready"'), "hard20\n")
+        self.sh("mod", '"$D/$P" play --scale=2')
+        args = [line[4:] for line in self.sh("mod", 'cat "$R.game"').splitlines() if line.startswith("arg ")]
+        self.assertEqual(args[-4:], ["--quick-dir", f"{data}/Hard Mode", "--memcard", f"{data}/Memory Cards/exq_hard.ps2"])
+        # Its settings start as the disc's and are its own after.
+        self.assertIn("\nscale = 2\n", self.sh("mod", 'cat "$D/Data/Hard Mode/keys.ini"'))
+        self.assertIn("\nscale = 3\n", self.sh("mod", 'cat "$D/Data/keys.ini"'))
+        folders = self.sh("mod", '"$D/$P" folders')
+        self.assertIn(f"Settings:      {data}/Hard Mode/keys.ini", folders)
+        self.assertIn(f"Memory card:   {data}/Memory Cards/exq_hard.ps2", folders)
+        self.window("mod", "wait 5\nuntil Example Quest (Hard Mode 2.0) is installed on this PC")
+
+    def test_a_patch_without_the_disc(self):
+        self.sh("nodisc", 'printf patch > "$D/mod.xdelta"')
+        self.assertIn("give the disc image after the patch", self.sh("nodisc", '"$D/$P" setup --no-shortcut "$D/mod.xdelta"', code=1))
+        self.assertIn("set up the disc first, then select the patch",
+                      self.sh("nodisc", 'export RECOMPLAUNCHER_DATA="$T/rl"; "$D/$P" --prepare-content --game="$D/mod.xdelta"', code=1))
+        self.sh("nodisc", '"$D/$P" setup --no-shortcut "$D/mod.xdelta" "$D/disc.cue"')
+        self.assertIn(f"--image {self.root}/nodisc/dl/disc.cue --patch {self.root}/nodisc/dl/mod.xdelta", self.sh("nodisc", 'cat "$R"'))
+
+
+for name in [n for n in vars(LinuxLauncher) if n.startswith("test_")]:
+    if name not in vars(EditionLauncher):
+        setattr(EditionLauncher, name, None)  # (the cases of a game without editions are LinuxLauncher's)
+
+
+@unittest.skipUnless(TOOLS and compiler() and RUNS,
+                     "set RECOMP_LAUNCHER_LINUX_TOOLS, a Linux-targeting clang++ and (on Windows) RECOMP_LAUNCHER_WSL")
 class SaturnLauncher(LinuxLauncher):
     """The program of a made-up Saturn game on two discs (test_profile.saturn): read while it runs, its settings in the
     game's own settings.ini."""
@@ -449,6 +497,18 @@ class SaturnLauncher(LinuxLauncher):
         self.assertIn("--fullscreen", args)
         self.assertIn("--widescreen", args)
 
+    def test_verify_with_the_runs_discs(self):
+        # (under RecompLauncher no disc is kept: verify takes the run's discs as play does)
+        self.discs("verify")
+        one = f"{self.root}/verify/dl/Diver (Disc 1).iso"
+        managed = 'export RECOMPLAUNCHER_DATA="$T/rl"; '
+        self.sh("verify", managed + '"$D/$P" --prepare-content --game="$D/Diver (Disc 1).iso"')
+        out = self.sh("verify", managed + '"$D/$P" --verify --game="$D/Diver (Disc 1).iso" --other-disc= 2>&1')
+        self.assertIn("The game ran its first 600 frames.", out)
+        args = [line[4:] for line in self.sh("verify", 'cat "$R.game"').splitlines() if line.startswith("arg ")]
+        self.assertEqual(args[:2], ["--disc", one])
+        self.assertNotIn("frames.", self.sh("verify", managed + '"$D/$P" --verify 2>&1 || true'))
+
     def test_no_tool_check(self):
         # (a Saturn game's setup script has no option to check its tools: the program offers no check)
         help = self.sh("help", '"$D/$P" help')
@@ -468,6 +528,34 @@ class SaturnLauncher(LinuxLauncher):
 for name in [n for n in vars(LinuxLauncher) if n.startswith("test_")]:
     if name not in vars(SaturnLauncher):
         setattr(SaturnLauncher, name, None)
+
+
+class SaturnInDrive(SaturnLauncher):
+    """The same game with chosen_in_drive: the disc chosen is given first, in the first disc's place; and a text for the
+    status line while Disc 2 is the one chosen."""
+    @staticmethod
+    def shape():
+        profile = {**test_profile.saturn(), "chosen_in_drive": True}
+        profile["discs"][1]["chosen"] = "Play starts at Disc 2's title."
+        return profile
+
+    def test_chosen_disc_first(self):
+        self.discs("drive")
+        one, two = f"{self.root}/drive/dl/Diver (Disc 1).iso", f"{self.root}/drive/dl/Diver (Disc 2).iso"
+        self.assertIn("Ready. Start the game", self.sh("drive", '"$D/$P" setup "$D/Diver (Disc 2).iso"'))
+        self.assertIn(f"--managed --game {two} --other-disc {one} --build-root ", self.sh("drive", 'cat "$R"'))
+        self.sh("drive", '"$HOME/.local/bin/$P" play')
+        args = [line[4:] for line in self.sh("drive", 'cat "$R.game"').splitlines() if line.startswith("arg ")]
+        self.assertEqual(args[:4], ["--disc", two, "--other-disc", one])
+        self.window("drive", "wait 5\nuntil Example Diver is installed on this PC. Play starts at Disc 2's title.")
+        # (the first disc not found: the one chosen is still the first given, and given once)
+        self.sh("drive", f'mv "$D/Diver (Disc 1).iso" "$T/away.iso"; "$HOME/.local/bin/$P" play')
+        args = [line[4:] for line in self.sh("drive", 'cat "$R.game"').splitlines() if line.startswith("arg ")]
+        self.assertEqual(args[:3], ["--disc", two, "--backup"])
+
+
+for name in [n for n in vars(SaturnLauncher) if n.startswith("test_")]:
+    setattr(SaturnInDrive, name, None)  # (the other cases are SaturnLauncher's)
 
 
 class Packager(unittest.TestCase):

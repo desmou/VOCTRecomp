@@ -43,7 +43,7 @@
       "{game_dir}/disc.iso"
     ]
   },
-  "keys_file": "{user}/keys.ini",
+  "keys_file": "{game_data}/keys.ini",
   "keys_template": "scripts/keys.ini",
   "player_files": [
     "launcher.ini",
@@ -87,6 +87,13 @@
           "-Image",
           "{input}"
         ]
+      },
+      {
+        "if": "patch",
+        "then": [
+          "-Patch",
+          "{patch}"
+        ]
       }
     ],
     "linux": [
@@ -106,6 +113,13 @@
         ]
       },
       {
+        "if": "patch",
+        "then": [
+          "--patch",
+          "{patch}"
+        ]
+      },
+      {
         "if": "built",
         "then": [
           "--built"
@@ -122,7 +136,7 @@
       "{game_dir}",
       "{settings}",
       "--quick-dir",
-      "{user}",
+      "{game_data}",
       "--memcard",
       "{user}\\Memory Cards/{memory_card}",
       "{extra}"
@@ -135,7 +149,7 @@
       "{game_dir}",
       "{settings}",
       "--quick-dir",
-      "{user}",
+      "{game_data}",
       "--memcard",
       "{user}/Memory Cards/{memory_card}",
       "{extra}"
@@ -667,7 +681,7 @@
     "verify": "run the game's first 600 pictures without a window, as setup does at the end",
     "keys": "open keys.ini (keys and graphics settings)",
     "end": "--portable keeps the game and saves in a Data folder beside this program. In play, F1 opens the quick menu\n(internal resolution, {quick_menu}), F11 switches full screen, F5 and F8 quick save and load.\n",
-    "folders": "Game:          {region}\nMemory card:   {user}/Memory Cards/{memory_card}\nSettings:      {user}/keys.ini\nQuick saves:   {user}/states\nLogs:          {logs}\n"
+    "folders": "Game:          {region}\nMemory card:   {user}/Memory Cards/{memory_card}\nSettings:      {game_data}/keys.ini\nQuick saves:   {game_data}/states\nLogs:          {logs}\n"
   },
   "done_kept": "{game_dir}/disc.iso",
   "support_files": {}

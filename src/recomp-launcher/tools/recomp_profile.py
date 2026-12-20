@@ -236,7 +236,7 @@ def check(profile):
     known = set(TEXT) | set(own_text) | {"scripts", "linux_scripts", "picture", "display_hint", "graphics_hint", "options",
                                          "settings", "texts", "setup_space", "art", "disc_formats", "build_time",
                                          "documents", "console", "discs", "source_bundle", "maintainer_folder",
-                                         "build_sources", "carried", "controls_table"}
+                                         "build_sources", "carried", "controls_table", "editions", "chosen_in_drive"}
     if set(profile) - known:
         raise ValueError(f"{PROFILE}: unknown keys {sorted(set(profile) - known)}")
     for key in TEXT + own_text:
@@ -279,14 +279,23 @@ def check(profile):
         if not isinstance(value, str) or any(c in value for c in '"\\$`@'):
             raise ValueError(f"{PROFILE}: texts.{key} is text")
     discs(profile)
+    if "chosen_in_drive" in profile and (not isinstance(profile["chosen_in_drive"], bool) or len(discs(profile)) < 2
+                                         or not console(profile).get("disc_items")):
+        raise ValueError(f"{PROFILE}: chosen_in_drive is true or false, for a game of several discs read while it runs")
     table = profile.get("controls_table")
     if table is not None:
-        if (not isinstance(table, dict) or set(table) != {"columns", "rows"} or not isinstance(table["columns"], list)
-                or len(table["columns"]) != 3 or not isinstance(table["rows"], list) or not 1 <= len(table["rows"]) <= 9
-                or any(not isinstance(r, list) or len(r) != 3 for r in table["rows"])):
-            raise ValueError(f"{PROFILE}: controls_table has three columns and one to nine rows of three cells")
-        for n, cell in enumerate(table["columns"] + [c for r in table["rows"] for c in r]):
-            _text(cell, f"controls_table[{n}]")
+        count = len(table["columns"]) if isinstance(table, dict) and isinstance(table.get("columns"), list) else 0
+        if (not isinstance(table, dict) or not {"columns", "rows"} <= set(table) <= {"columns", "rows", "layout"}
+                or count not in (3, 4) or not isinstance(table["rows"], list) or not 1 <= len(table["rows"]) <= 9
+                or any(not isinstance(r, list) or len(r) != count for r in table["rows"])):
+            raise ValueError(f"{PROFILE}: controls_table has three or four columns and one to nine rows of as many cells")
+        if count == 4 and "layout" not in table:
+            raise ValueError(f"{PROFILE}: a controls_table of four columns gives its layout")
+        for n, cell in enumerate(table["columns"]):
+            _text(cell, f"controls_table.columns[{n}]")
+        for n, cell in enumerate(c for r in table["rows"] for c in r):  # (a cell may be blank: no key for that button)
+            _text(cell, f"controls_table.rows[{n // count}][{n % count}]", r"[^\x00-\x1f\"\\@$`]*")
+        controls_layout(table)
     if plan.get("source") == "tree":
         names = profile.get("build_sources")
         if (not isinstance(names, list) or not names
@@ -304,6 +313,24 @@ def check(profile):
     if (not isinstance(documents, list) or len(set(documents)) != len(documents)
             or any(not isinstance(n, str) or not re.fullmatch(r"(tests/)?[A-Za-z0-9_.-]+\.(md|py|txt)", n) for n in documents)):
         raise ValueError(f"{PROFILE}: documents lists files the release archives carry beside README.md, at the top or in tests/")
+    editions = profile.get("editions", [])
+    if not isinstance(editions, list):
+        raise ValueError(f"{PROFILE}: editions lists the mods setup builds besides the disc itself (empty for none)")
+    if editions and "memory_card" not in own_text:
+        raise ValueError(f"{PROFILE}: editions are for a console whose games keep a memory card file (each mod has its own)")
+    for n, edition in enumerate(editions):
+        where = f"editions[{n}]"
+        if not isinstance(edition, dict) or set(edition) != {"id", "name", "folder", "memory_card"}:
+            raise ValueError(f"{PROFILE}: {where} needs id, name, folder and memory_card")
+        _text(edition["id"], f"{where}.id", r"[a-z0-9]+")
+        _text(edition["name"], f"{where}.name", r"[A-Za-z0-9][A-Za-z0-9 '.()-]*[A-Za-z0-9)]")
+        _text(edition["folder"], f"{where}.folder", r"[A-Za-z0-9][A-Za-z0-9 '.()-]*[A-Za-z0-9)]")
+        _text(edition["memory_card"], f"{where}.memory_card", PATTERNS["memory_card"])
+        if edition["id"] == "retail" or edition["memory_card"] == profile.get("memory_card") or edition["folder"] in (
+                "Memory Cards", "Installations", "Tools", "logs", "states", "reports", "cache", "Source", "Updater", "saves"):
+            raise ValueError(f"{PROFILE}: {where} must keep its own id, memory card and folder apart from the disc's")
+    if len({e["id"] for e in editions}) != len(editions):
+        raise ValueError(f"{PROFILE}: editions repeats an id")
     options = profile.get("options")
     if not isinstance(options, list):
         raise ValueError(f"{PROFILE}: options must be a list (empty for none)")
@@ -422,7 +449,7 @@ def check(profile):
         if not isinstance(item, dict) or set(item) != {"color", "points"}:
             raise ValueError(f"{PROFILE}: art.icon[{n}] needs color and points")
         _color(item["color"], False, f"art.icon[{n}].color")
-        _points(item["points"], f"art.icon[{n}].points", 3, 64)
+        _points(item["points"], f"art.icon[{n}].points", 3, 128)  # (a ring of 48 steps, out and back, is 99)
         if any(not 0 <= v <= 64 for p in item["points"] for v in p):
             raise ValueError(f"{PROFILE}: art.icon[{n}] lies outside the 64-unit square")
     return profile
@@ -443,17 +470,18 @@ def discs(profile):
     setup and the game by the discs' own arguments (disc_items) gives each its setup and play items ({path}: its image),
     the first disc's and the others' unless the disc names its own; a disc may also be given in an environment variable
     (env, the images '|' between them), have been kept by an earlier launcher under other launcher.ini keys (legacy), and
-    have a text for the status line while it is not found (missing)."""
+    have texts for the status line while it is not found (missing) and while it is the one chosen (chosen)."""
     given = profile.get("discs")
     plan = console(profile)
     items = plan.get("disc_items") or {"first": {"setup": [], "play": []}, "others": {"setup": [], "play": []}}
     if given is None:
         return [{"name": "game", "label": profile["disc"], "products": [], "number": 0, "required": True,
-                 "setup": items["first"]["setup"], "play": items["first"]["play"], "env": "", "legacy": [], "missing": ""}]
+                 "setup": items["first"]["setup"], "play": items["first"]["play"], "env": "", "legacy": [], "missing": "",
+                 "chosen": ""}]
     if not isinstance(given, list) or not 1 <= len(given) <= 8:
         raise ValueError(f"{PROFILE}: discs lists one to eight discs")
     out, names = [], set()
-    may = {"name", "label", "products", "number", "required", "setup", "play", "env", "legacy", "missing"}
+    may = {"name", "label", "products", "number", "required", "setup", "play", "env", "legacy", "missing", "chosen"}
     for n, disc in enumerate(given):
         if not isinstance(disc, dict) or not {"name", "label"} <= set(disc) <= may:
             raise ValueError(f"{PROFILE}: discs[{n}] has a name and a label, and may have {sorted(may - {'name', 'label'})}")
@@ -474,7 +502,7 @@ def discs(profile):
         own = items["first" if n == 0 else "others"]
         entry = {"name": disc["name"], "label": disc["label"], "products": products, "number": number, "required": required,
                  "setup": disc.get("setup", own["setup"]), "play": disc.get("play", own["play"]), "env": disc.get("env", ""),
-                 "legacy": disc.get("legacy", []), "missing": disc.get("missing", "")}
+                 "legacy": disc.get("legacy", []), "missing": disc.get("missing", ""), "chosen": disc.get("chosen", "")}
         for key in ("setup", "play"):
             if not isinstance(entry[key], list) or any(not isinstance(x, str) or not re.fullmatch(r"[^\x00-\x1f\"\\$`]+", x)
                                                        for x in entry[key]):
@@ -484,10 +512,32 @@ def discs(profile):
         if not isinstance(entry["legacy"], list) or any(not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
                                                         for k in entry["legacy"]):
             raise ValueError(f"{PROFILE}: discs[{n}].legacy lists launcher.ini keys")
-        if entry["missing"]:
-            _text(entry["missing"], f"discs[{n}].missing")
+        for key in ("missing", "chosen"):
+            if entry[key]:
+                _text(entry[key], f"discs[{n}].{key}")
         out.append(entry)
     return out
+
+
+def controls_layout(table):
+    """Where the Controls page's table goes (controls_table.layout): each column's x and width, the headings' y, the
+    first row's, the rows' step and the first rule's y (a rule above each row and below the last). Three columns have
+    one by default."""
+    layout = {"x": [376, 536, 696], "widths": [150, 150, 250], "heading": 128, "first": 162, "step": 34, "rule": 160}
+    given = table.get("layout")
+    if given is None:
+        return layout
+    count = len(table["columns"])
+    if (not isinstance(given, dict) or set(given) != set(layout)
+            or any(not isinstance(given[k], list) or len(given[k]) != count for k in ("x", "widths"))
+            or any(not isinstance(v, int) or isinstance(v, bool) for k in ("x", "widths") for v in given[k])
+            or any(not isinstance(given[k], int) or isinstance(given[k], bool) for k in ("heading", "first", "step", "rule"))
+            or any(not 373 <= x <= 940 for x in given["x"]) or any(not 20 <= w <= 560 for w in given["widths"])
+            or not 100 <= given["heading"] < given["first"] or not 20 <= given["step"] <= 40
+            or given["rule"] + len(table["rows"]) * given["step"] > 470):
+        raise ValueError("controls_table.layout gives x and widths for each column, and heading, first, step and rule "
+                         "(the rows ending by y 470)")
+    return given
 
 
 def cue(profile):
@@ -532,6 +582,12 @@ def texts(profile):
     out = dict(console(profile)["texts"])
     out.update(profile.get("texts", {}))
     return {key: value.replace("{system}", profile["system"]) for key, value in out.items()}
+
+
+def disc_noun(profile):
+    """What the player is asked to choose, after "your <disc>": "disc", or of several discs the first one's label."""
+    listed = discs(profile)
+    return listed[0]["label"] if len(listed) > 1 else "disc"
 
 
 def disc_words(profile):
@@ -582,6 +638,11 @@ def _items_code(items, name, argb):
     return lines + [f"inline constexpr std::array<Item, {len(rows)}> {name}{{{{", *rows, "}};"]
 
 
+def editions(profile):
+    """The mods setup builds besides the disc itself; with any, the disc chooser also takes a mod's xdelta patch."""
+    return profile.get("editions", [])
+
+
 def header(profile=None):
     """game.h: the profile as the C++ launcher reads it."""
     p = profile or game()
@@ -591,6 +652,9 @@ def header(profile=None):
     for key in text_keys(p):
         lines.append(f"#define GAME_{key.upper()} {_narrow(p[key])}")
         lines.append(f"#define GAME_{key.upper()}_W {_wide(p[key])}")
+    # (what the player is asked to choose: "disc", or of several the first's label: "your <disc> Disc 1 (<serial>)")
+    lines.append(f"#define GAME_DISC_NOUN {_narrow(disc_noun(p))}")
+    lines.append(f"#define GAME_DISC_NOUN_W {_wide(disc_noun(p))}")
     # (WinSparkle's dialogs read "&" in a name as a keyboard-shortcut mark and drop it)
     lines.append(f"#define GAME_UPDATER_NAME_W {_wide(p['app'].replace(' & ', ' and ').replace('&', ' and '))}")
     words = disc_words(p)
@@ -608,6 +672,10 @@ def header(profile=None):
         f"#define GAME_CHOOSE_W {_wide(words['choose'])}",
         f"#define GAME_DISC_KIND_W {_wide(words['kind'])}",
         "#define GAME_DISC_PATTERN_W L\" (" + ", ".join("*." + x for x in patterns) + ")\\0" + ";".join("*." + x for x in patterns) + "\\0\"",
+        "// With editions the disc chooser also takes a mod's patch, which setup applies to the disc.",
+        ("#define GAME_SETUP_PATTERN_W L\" (" + ", ".join("*." + x for x in patterns + ["xdelta"]) + ")\\0"
+         + ";".join("*." + x for x in patterns + ["xdelta"]) + "\\0\"") if editions(p) else
+        "#define GAME_SETUP_PATTERN_W GAME_DISC_PATTERN_W",
         f"#define GAME_DISC_CHOICE_W {_wide(words['choice'])}",
         f"#define GAME_DISC_OPEN_W {_wide(words['open'])}",
         "// The pages' texts (consoles/<console>.json texts, as the profile changes them).",
@@ -615,6 +683,12 @@ def header(profile=None):
         "",
         "namespace game {",
         f"inline constexpr int picture_lines = {picture['lines']};",
+        "// A mod setup also builds (editions): named on the ready marker's second line, with its own folder in the player's",
+        "// (keys.ini, quick saves) and memory card. memory_card: the disc's own card (empty: the console keeps none).",
+        "struct Edition { const char* id; const wchar_t* name; const wchar_t* folder; const wchar_t* memory_card; };",
+        _array("Edition", "editions", ["Edition{" + ", ".join([_narrow(e["id"]), _wide(e["name"]), _wide(e["folder"]),
+                                                               _wide(e["memory_card"])]) + "}" for e in editions(p)]),
+        f"inline constexpr const wchar_t* memory_card = {_wide(p.get('memory_card', ''))};",
         f"inline constexpr bool ultrawide = {'true' if picture['ultrawide'] else 'false'};",
         f"inline constexpr bool recomp_small = {'true' if art['recomp'] == 'small' else 'false'};  // RECOMP under the title in the kicker's type",
         f"inline constexpr bool recomp_inline = {'true' if art['recomp'] == 'inline' else 'false'};  // RECOMP after the title's second line",
@@ -705,6 +779,7 @@ def linux_header(profile=None):
              "#pragma once", "#include <array>", ""]
     for key in text_keys(p):
         lines.append(f"#define GAME_{key.upper()} {_c(p[key])}")
+    lines.append(f"#define GAME_DISC_NOUN {_c(disc_noun(p))}")
     lines += ["", "namespace game::art {",
               f"inline constexpr const char* kicker = {_c(art['title'][0])};",
               f"inline constexpr const char* name = {_c(art['title'][1] if len(art['title']) > 1 else '')};",
@@ -721,6 +796,20 @@ def linux_header(profile=None):
               f"inline constexpr const char* choose = {_c(disc_words(p)['choose'])};",
               f"inline constexpr const char* disc_kind = {_c(disc_words(p)['kind'])};",
               f"inline constexpr const char* disc_patterns = {_c(';'.join(disc_words(p)['patterns']))};",
+              "// (with editions the setup chooser also takes a mod's patch, which setup applies to the disc)",
+              f"inline constexpr const char* setup_patterns = {_c(';'.join(disc_words(p)['patterns'] + (['xdelta'] if editions(p) else [])))};",
+              "// A mod setup also builds (editions): named on the ready marker's second line, with its own folder in the player's",
+              "// (keys.ini, quick saves) and memory card. memory_card: the disc's own card (empty: the console keeps none).",
+              "struct Edition { const char* id; const char* name; const char* folder; const char* memory_card; };",
+              _array("Edition", "editions", ["Edition{" + ", ".join(_c(e[k]) for k in ("id", "name", "folder", "memory_card")) + "}"
+                                             for e in editions(p)]),
+              f"inline constexpr const char* memory_card = {_c(p.get('memory_card', ''))};",
+              "// (the help's line for a mod's patch: empty without editions)",
+              "inline constexpr const char* usage_patch = " + _c(
+                  ("  " + p["id"] + " setup <patch.xdelta> [<disc." + "|.".join(disc_words(p)["patterns"]) + ">] [--portable] [--no-shortcut]\n"
+                   "                       apply a mod's patch (" + ", ".join(e["name"] for e in editions(p))
+                   + ") to your disc image (or the one\n                       the installation kept) and build the mod\n")
+                  if editions(p) else "") + ";",
               f"inline constexpr const char* disc_choice = {_c(disc_words(p)['choice'])};",
               *[f"inline constexpr const char* text_{key} = {_c(value)};" for key, value in texts(p).items()],
               f"inline constexpr int picture_lines = {p['picture']['lines']};",
@@ -892,7 +981,10 @@ def settings_header(profile=None):
 
 # The values a command template takes when the launcher runs; every other {name} is the profile's, put in here.
 RUNTIME = {"source", "root", "region", "user", "local", "tools", "installations", "input", "system32", "bash", "settings",
-           "extra", "previous", "logs", "disc_setup", "disc_play", "path"}
+           "extra", "previous", "logs", "disc_setup", "disc_play", "path",
+           # an edition's: where its keys.ini and quick saves are ({user}, or a mod's folder in it), its memory card, and
+           # the mod's patch setup applies to the disc
+           "game_data", "memory_card", "patch"}
 
 
 def _template_text(text, profile, where):
@@ -940,14 +1032,15 @@ def commands_header(profile=None):
     """game_commands.h: the console's command templates, environment and ready rule, for the game."""
     p = profile or game()
     c = console(p)
+    table_layout = controls_layout(p.get("controls_table") or {})
     lines = ["// Written by the packager from consoles/<console>.json (recomp_profile.commands_header).",
              "#pragma once", "#include <array>", "#include <span>", "#include <string_view>", "", "namespace game::commands {",
              "struct Variable { std::string_view name, value, flag; bool file, keep; };",
              "// A disc: its name, label, products ('|' between) and header number, whether setup needs it, the arguments setup and",
              "// the game are given for it ({path}: its image), the variable it is given in, an earlier launcher's launcher.ini",
-             "// keys for it ('|' between) and the status line's text while it is not found.",
+             "// keys for it ('|' between), and the status line's texts while it is not found and while it is the one chosen.",
              "struct Disc { std::string_view name, label, products; int number; bool required;",
-             "              std::span<const std::string_view> setup, play; std::string_view env, legacy, missing; };"]
+             "              std::span<const std::string_view> setup, play; std::string_view env, legacy, missing, chosen; };"]
 
     def items(name, values):
         lines.append(f"inline constexpr std::string_view {name}[] = {{" + ", ".join(_c(v) for v in values) + "};")
@@ -974,7 +1067,7 @@ def commands_header(profile=None):
     for n, d in enumerate(discs(p)):
         lines.append("    Disc{" + ", ".join([_c(d["name"]), _c(d["label"]), _c("|".join(d["products"])), str(d["number"]),
                                              "true" if d["required"] else "false", f"disc_setup_{n}", f"disc_play_{n}",
-                                             _c(d["env"]), _c("|".join(d["legacy"])), _c(d["missing"])]) + "},")
+                                             _c(d["env"]), _c("|".join(d["legacy"])), _c(d["missing"]), _c(d["chosen"])]) + "},")
     lines.append("};")
     lines += [f"inline constexpr std::string_view play_folder = {_c(_template_text(c['play']['folder'], p, 'play.folder'))};",
               f"inline constexpr std::string_view verify_folder = {_c(_template_text(c['verify']['folder'], p, 'verify.folder'))};",
@@ -1001,6 +1094,8 @@ def commands_header(profile=None):
               f"inline constexpr bool window_by_mode = {'true' if c['play_window'] == 'mode' else 'false'};"
               "  // RecompLauncher's mode decides the window (else Big Picture only makes it fullscreen)",
               f"inline constexpr std::string_view kept_disc = {_c(_template_text(c['kept_disc'], p, 'kept_disc'))};",
+              f"inline constexpr bool chosen_in_drive = {'true' if p.get('chosen_in_drive') else 'false'};"
+              "  // the disc chosen is given first, in the first disc's place",
               f"inline constexpr bool build_opens_game_folder = {'true' if c['build_action'] == 'game_folder' else 'false'};"
               "  // the Build page's second button: the game's folder, or Rebuild game",
               f"inline constexpr std::string_view saves_folder = {_c(c['saves_folder'])};  // Open saves folder: below {{user}}",
@@ -1022,11 +1117,16 @@ def commands_header(profile=None):
               f"inline constexpr bool ansi_paths = {'true' if c.get('ansi_paths') else 'false'};",
               "// The option of the Linux setup script that checks its tools are there (Linux: check), or nothing.",
               f"inline constexpr std::string_view tool_check = {_c(c.get('tool_check', ''))};",
-              "// A table of the console's buttons for the Controls page (controls_table): its headings, then its rows.",
+              "// A table of the console's buttons for the Controls page (controls_table): its headings, then its rows, and",
+              "// where it goes (controls_layout).",
               _array("std::string_view", "controls_columns", [_c(x) for x in (p.get("controls_table") or {}).get("columns", [])]),
-              "struct Row { std::string_view cells[3]; };",
+              "struct Row { std::string_view cells[4]; };",
               _array("Row", "controls_rows", ["Row{{" + ", ".join(_c(x) for x in row) + "}}"
                                              for row in (p.get("controls_table") or {}).get("rows", [])]),
+              _array("int", "controls_x", [str(v) for v in table_layout["x"]]),
+              _array("int", "controls_widths", [str(v) for v in table_layout["widths"]]),
+              f"inline constexpr int controls_heading = {table_layout['heading']}, controls_first = {table_layout['first']}, "
+              f"controls_step = {table_layout['step']}, controls_rule = {table_layout['rule']};",
               "}  // namespace game::commands", ""]
     return "\n".join(lines).encode("utf-8")
 

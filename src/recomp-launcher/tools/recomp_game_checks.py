@@ -220,7 +220,9 @@ class SharedRecompLauncher(unittest.TestCase):
         self.assertEqual(self.profile["prepare"]["done"], package.done_paths(self.profile["prepare"]["done"][0].split("/")[2]))
 
     def test_folders_and_saves_are_the_players_files(self):
+        # (a mod's folder, below the player's, holds its keys.ini and quick saves: the player's too)
         player = {recomp_profile._template_text(name, GAME, "player_files") for name in self.console["player_files"]}
+        player |= {edition["folder"] for edition in recomp_profile.editions(GAME)}
         self.assertEqual(self.profile["folders"]["game"], [{"path": "{data}/Installations"}])
         self.assertEqual(self.profile["folders"]["logs"], [{"path": "{data}/logs"}])
         for entry in self.profile["folders"]["saves"]:
