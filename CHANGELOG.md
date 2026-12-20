@@ -17,7 +17,7 @@
   `Virtual-On-Cyber-Troopers-Recomp/` folder. The game is the same as in 0.1.1, built again.
 - Checked from the real 0.1.1 release with this version's launcher, in test folders on Windows 11 and in WSL
   (Ubuntu 24.04): on Windows `dist/0.1.2-20dff4daf3b7d58a` (shared launcher 7511728), on Linux
-  `dist/0.1.2-0c12e8ed837f735b` (5717763); the final package (cfd5aa5) differs only in the list of discs of a
+  `dist/0.1.2-0c12e8ed837f735b` (5717763); the final package (6ee7c72) differs only in the list of discs of a
   game that has several. A standard installation that 0.1.1 had made and built, with a save, widescreen and
   smooth motion in `launcher.ini` and changed settings in the game's `settings.ini`; then 0.1.2 started as
   0.1.1's updater starts it: the files moved to `%APPDATA%` and `%LOCALAPPDATA%` with a link and
