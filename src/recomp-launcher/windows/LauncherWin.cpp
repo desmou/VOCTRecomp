@@ -455,11 +455,17 @@ std::wstring disc_note() {
     auto note = game_discs::note(kept_discs());
     return note.empty() ? L"" : L" " + wide(note);
 }
-std::wstring discs_text() {
+// The disc list of the Build page: read again with the rest (refresh), and fitted again to the window's font whenever the
+// window changes size or DPI (the discs are not looked for again then).
+std::vector<game_discs::Entry> disc_entries;
+void fit_discs() {
+    if (!discs_label) return;
     std::wstring text;
-    for (const auto& line : game_discs::listing(kept_discs(), view::text_width, 398))
+    for (const auto& line : game_discs::listing(disc_entries, view::text_width, 398))
         text += (text.empty() ? L"" : L"\r\n") + wide(line);
-    return text;
+    wchar_t now[2048];
+    GetWindowTextW(discs_label, now, 2048);
+    if (text != now) SetWindowTextW(discs_label, text.c_str());
 }
 
 // A first start picks the resolution that fills this PC's screen, and made pictures only on a screen that refreshes
@@ -1002,7 +1008,8 @@ void refresh(const wchar_t* message = nullptr) {
     // With editions, another disc or a mod's patch may replace a finished build.
     EnableWindow(alternate_disc, idle && (discs_in_play || !current || !game::editions.empty()));
     if (discs_label) {
-        SetWindowTextW(discs_label, standalone ? L"" : discs_text().c_str());
+        disc_entries = standalone ? std::vector<game_discs::Entry>{} : game_discs::entries(kept_discs());
+        fit_discs();
         EnableWindow(add_disc, idle && !standalone && !managed && game_discs::there(kept_discs().chosen));
         EnableWindow(forget_discs, idle && !standalone && !managed && !kept_discs().by_hand.empty());
     }
@@ -1232,6 +1239,7 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         case WM_SIZE:
             view::layout();
+            fit_discs();
             return 0;
         case WM_PAINT:
             view::paint();
