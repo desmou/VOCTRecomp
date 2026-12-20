@@ -388,4 +388,23 @@ Given given(std::span<const Placed> placed, std::span<const Want> wants, std::sp
         if (!item.env.empty()) out.environment.try_emplace(std::string(item.env));
     return out;
 }
+
+size_t letters(std::string_view utf8) {
+    return static_cast<size_t>(std::count_if(utf8.begin(), utf8.end(), [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; }));
+}
+std::string shortened(std::string_view name, size_t room) {
+    if (letters(name) <= room) return std::string(name);
+    const size_t dot = name.rfind('.');
+    const std::string_view ext = dot != std::string_view::npos && dot > 0 && name.size() - dot <= 6 ? name.substr(dot) : std::string_view{},
+                           stem = name.substr(0, name.size() - ext.size());
+    const size_t keep = room > letters(ext) + 1 ? room - letters(ext) - 1 : 0, tail = keep / 2, head = keep - tail;
+    // (cut between letters: a byte that continues one is never the first kept)
+    size_t start = 0;
+    for (size_t n = 0; start < stem.size() && n < head; ++n)
+        do ++start; while (start < stem.size() && (static_cast<unsigned char>(stem[start]) & 0xC0) == 0x80);
+    size_t end = stem.size();
+    for (size_t n = 0; end > start && n < tail; ++n)
+        do --end; while (end > start && (static_cast<unsigned char>(stem[end]) & 0xC0) == 0x80);
+    return std::string(stem.substr(0, start)) + "\xE2\x80\xA6" + std::string(stem.substr(end)) + std::string(ext);
+}
 }

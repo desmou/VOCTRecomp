@@ -83,6 +83,12 @@ int main(int argc, char** argv) {
         auto none = core::disc::given({}, wants, items, "one.cue", setup_text, play_text);
         CHECK(none.play.size() == 2 && none.environment["TEST_DISCS"].empty());
     }
+    // A file's name shortened for a line of the Build page's list.
+    CHECK(core::disc::shortened("Short.cue", 20) == "Short.cue");
+    CHECK(core::disc::shortened("Rockman 8 (J)(Saturn)(ISO).mds", 20) == "Rockman \xE2\x80\xA6n)(ISO).mds");
+    CHECK(core::disc::letters(core::disc::shortened("Rockman 8 (J)(Saturn)(ISO).mds", 20)) == 20);
+    CHECK(core::disc::shortened("\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9.cue", 9) == "\xC3\xA9\xC3\xA9\xE2\x80\xA6\xC3\xA9\xC3\xA9.cue");
+    CHECK(core::disc::shortened("no extension at all here", 9) == "no e\xE2\x80\xA6here");
     std::printf("%d checks, %d failed\n", checks, failed);
     return failed ? 1 : 0;
 }

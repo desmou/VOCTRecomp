@@ -88,6 +88,11 @@ struct Given {
     std::vector<std::string> setup, play;
     std::map<std::string, std::string> environment;
 };
+// A file's name (UTF-8) in at most `room` letters, for a line of a fixed width: a longer one keeps its extension and
+// the start and end of the rest, with "…" between.
+size_t letters(std::string_view utf8);
+std::string shortened(std::string_view name, size_t room);
+
 using PathText = std::function<std::string(const fs::path&)>;
 Given given(std::span<const Placed>, std::span<const Want>, std::span<const DiscItems>, const fs::path& chosen,
             const PathText& setup_path, const PathText& play_path);
