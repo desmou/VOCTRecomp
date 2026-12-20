@@ -407,4 +407,13 @@ std::string shortened(std::string_view name, size_t room) {
         do --end; while (end > start && (static_cast<unsigned char>(stem[end]) & 0xC0) == 0x80);
     return std::string(stem.substr(0, start)) + "\xE2\x80\xA6" + std::string(stem.substr(end)) + std::string(ext);
 }
+std::string fitted(std::string_view head, std::string_view name, std::string_view tail, const Measure& measure, float width) {
+    std::string line = std::string(head) + std::string(name) + std::string(tail);
+    if (!measure || measure(line) <= width) return line;
+    for (size_t room = letters(name); room-- > 8;) {
+        line = std::string(head) + shortened(name, room) + std::string(tail);
+        if (measure(line) <= width) break;
+    }
+    return line;
+}
 }

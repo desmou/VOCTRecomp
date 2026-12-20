@@ -654,6 +654,11 @@ void label(const std::string& text, int x, int y, int w, int h, bool dim) {
     draw->PopClipRect();
 }
 
+float text_width(std::string_view text) {
+    if (!body_font) return 0;
+    return body_font->CalcTextSizeA(15 * em * k, FLT_MAX, 0.0f, text.data(), text.data() + text.size()).x / k;
+}
+
 int question(const std::string& text, const char* yes, const char* no) {
     int answer = -1;
     if (!ImGui::IsPopupOpen("question")) ImGui::OpenPopup("question");

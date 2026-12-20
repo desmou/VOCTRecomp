@@ -619,6 +619,19 @@ HWND button(Page which, const wchar_t* title, int id, int x, int y, int w, int h
 HWND label(Page which, const wchar_t* title, int x, int y, int w, int h) {
     return add(which, L"STATIC", title, 0, SS_LEFT | SS_NOPREFIX, x, y, w, h);
 }
+float text_width(std::string_view text) {
+    if (!body_font || !main_window) return 0;
+    const int n = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+    std::wstring wide(static_cast<size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), wide.data(), n);
+    HDC dc = GetDC(main_window);
+    HGDIOBJ old = SelectObject(dc, body_font);
+    SIZE size{};
+    GetTextExtentPoint32W(dc, wide.c_str(), n, &size);
+    SelectObject(dc, old);
+    ReleaseDC(main_window, dc);
+    return static_cast<float>(size.cx / scale);
+}
 HWND field(Page which, const wchar_t* title, int id, int y) {
     label(which, title, 376, y + 5, 222, 24);
     auto box = add(which, L"COMBOBOX", L"", id,

@@ -457,7 +457,8 @@ std::wstring disc_note() {
 }
 std::wstring discs_text() {
     std::wstring text;
-    for (const auto& line : game_discs::listing(kept_discs())) text += (text.empty() ? L"" : L"\r\n") + wide(line);
+    for (const auto& line : game_discs::listing(kept_discs(), view::text_width, 398))
+        text += (text.empty() ? L"" : L"\r\n") + wide(line);
     return text;
 }
 

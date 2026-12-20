@@ -1341,7 +1341,8 @@ void frame(SDL_Renderer* renderer, float width, float height) {
         if (disc_list && !standalone) {
             // the game's discs: where each was found, and a disc added by hand
             std::string lines;
-            for (const auto& line : game_discs::listing(kept_discs())) lines += (lines.empty() ? "" : "\n") + line;
+            for (const auto& line : game_discs::listing(kept_discs(), view::text_width, 398))
+                lines += (lines.empty() ? "" : "\n") + line;
             view::label(lines, 376, 410, 400, 76);
             const bool hand = idle && !managed;
             if (view::button("Add disc\xE2\x80\xA6", 790, 408, 148, 32, Look::Plain, hand && game_discs::there(kept_discs().chosen)))

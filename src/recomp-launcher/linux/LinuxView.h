@@ -4,6 +4,7 @@
 // builds; the game's colours, names and pictures come from game_linux.h (release/game.json).
 #pragma once
 #include <string>
+#include <string_view>
 
 struct SDL_Renderer;
 struct SDL_Window;
@@ -45,6 +46,8 @@ bool checkbox(const char* label, bool* value, int x, int y, int w, bool enabled 
 bool field(const char* name, int* index, const char* const* items, int count, int y, bool enabled = true);
 // Text in a box, from its top, wrapped to its width; \n starts a line. footer: on the footer's colour.
 void label(const std::string& text, int x, int y, int w, int h, bool dim = false);
+// How wide a label's text is, in the page's units.
+float text_width(std::string_view text);
 
 // A question over the window, with two answers: returns 1 for yes, 0 for no, -1 while it waits.
 int question(const std::string& text, const char* yes, const char* no);

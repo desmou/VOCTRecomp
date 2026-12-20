@@ -106,8 +106,8 @@ inline std::string note(const core::disc::Chosen& discs) {
     return out;
 }
 // The Build page's list: each disc, and where it was found (the one chosen, one added by hand, one beside it) or not.
-inline std::vector<std::string> listing(const core::disc::Chosen& discs) {
-    constexpr size_t line_room = 50;  // (letters a line of the Build page's list holds, wide ones too: a longer file name is shortened)
+// One line for each disc, no wider than `width` by the window's `measure` (a long file name shortened in its middle).
+inline std::vector<std::string> listing(const core::disc::Chosen& discs, const core::disc::Measure& measure = {}, float width = 0) {
     auto found = placed(discs);
     std::vector<std::string> lines;
     for (const auto& d : game::commands::discs) {
@@ -117,8 +117,7 @@ inline std::vector<std::string> listing(const core::disc::Chosen& discs) {
             if (p.name == d.name) at = &p;
         if (at) {
             const std::string where = at->image == discs.chosen ? "" : at->by_hand ? "  (added)" : "  (beside it)";
-            const size_t used = core::disc::letters(line) + core::disc::letters(where);
-            line += core::disc::shortened(text_of(at->image.filename()), used + 16 < line_room ? line_room - used : 16) + where;
+            line = core::disc::fitted(line, text_of(at->image.filename()), where, measure, width);
         }
         else line += there(discs.chosen) ? "not found" : "none chosen";
         lines.push_back(line);
