@@ -1212,16 +1212,17 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             rebuild_game = view::button(Page::Build, GAME_TEXT_BUILD_BUTTON_W, 109, 653, 202, 285, 38);
             log_button = view::button(Page::Build, L"Open Log", 102, 375, 270, 270, 38);
             view::button(Page::Build, L"Setup Guide", 101, 653, 270, 285, 38);
-            view::label(Page::Build, GAME_TEXT_BUILD_W, 376, 330, 562, 60);
-            // (a game of several discs read while it runs lists them below: the box goes up to leave them room)
+            // (a game of several discs read while it runs lists them below: the words and the box go up to leave them
+            // room, four lines of Windows' text)
             constexpr bool disc_list = discs_in_play && several_discs;
+            view::label(Page::Build, GAME_TEXT_BUILD_W, 376, disc_list ? 322 : 330, 562, 60);
             automatic_updates = view::checkbox(Page::Build, L"Check for launcher updates automatically", 105, 376,
-                                               disc_list ? 378 : 404, 562);
+                                               disc_list ? 368 : 404, 562);
             if (disc_list) {
                 // the game's discs: where each was found (refresh), and a disc added by hand
-                discs_label = view::label(Page::Build, L"", 376, 410, 400, 76);
-                add_disc = view::button(Page::Build, L"Add disc…", 152, 790, 408, 148, 32);
-                forget_discs = view::button(Page::Build, L"Forget added", 153, 790, 448, 148, 32);
+                discs_label = view::label(Page::Build, L"", 376, 394, 400, 88);
+                add_disc = view::button(Page::Build, L"Add disc…", 152, 790, 398, 148, 32);
+                forget_discs = view::button(Page::Build, L"Forget added", 153, 790, 438, 148, 32);
             }
             read_settings();
             view::layout();

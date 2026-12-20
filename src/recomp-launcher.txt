@@ -1,7 +1,7 @@
 # src/recomp-launcher is this version of the shared launcher, taken whole by scripts/update_launcher.py and not
 # edited here: change the shared launcher, then take the new version. tests/test_launcher_copy.py checks the folder.
 repository https://github.com/desmou/recomp-launcher
-commit 0ef5f6bcc93ba404392bf021537057a18f51f6ec
+commit 8b5c02f79a66e99b0f5131b8e9767046b799ad84
 
 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  LICENSE
 f2d397d5fcd652e76f5f2e3b30c3cd0a15e14544c5fee99fc12d430a3ae31ac0  README.md
@@ -56,7 +56,7 @@ d444ee16d5593a3150eb86c9781113b1be48cbdbb5da2e840faca42c5a355980  tools/recomp_r
 c143ba4115573854cf5764234d93972f4942db7b45165c2c9a15763e2485bf9d  tools/recomp_updates.py
 1450a6511c36f1ff784c2344a8d30b31a3ce364155d3fe1abf12bf667945d8b7  windows/LauncherView.cpp
 40f1ce0a31d443b7d560566fd9d4af65f5515526dc6d211b87e64400ff32bb55  windows/LauncherView.h
-a84392e81706aa7af455db51b7da93b09e13da42bd686fbc2c4eeec6e7a2f260  windows/LauncherWin.cpp
+f39fc6b741038fd7e48f28338f83c4e229e3751443632988c86211d9c511d7f8  windows/LauncherWin.cpp
 68ddc64b0d28f4d743de29ed8cb18a76a50fb458414d749f7d784183aabe64ca  windows/WindowsBundle.cpp
 ef426afc7411a852a74c3cb2344f23df6ef75f54e490fea89459a9df85184a09  windows/WindowsBundle.h
 2d8a68b477abcdc65d356136a5b327c7634594bb7a46ae017c6bed7d8a9f0f83  windows/WindowsInstall.cpp
