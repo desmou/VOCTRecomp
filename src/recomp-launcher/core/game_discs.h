@@ -107,7 +107,7 @@ inline std::string note(const core::disc::Chosen& discs) {
 }
 // The Build page's list: each disc, and where it was found (the one chosen, one added by hand, one beside it) or not.
 inline std::vector<std::string> listing(const core::disc::Chosen& discs) {
-    constexpr size_t line_room = 54;  // (letters a line of the Build page's list holds: a longer file name is shortened)
+    constexpr size_t line_room = 50;  // (letters a line of the Build page's list holds, wide ones too: a longer file name is shortened)
     auto found = placed(discs);
     std::vector<std::string> lines;
     for (const auto& d : game::commands::discs) {

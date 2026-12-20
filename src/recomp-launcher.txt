@@ -1,7 +1,7 @@
 # src/recomp-launcher is this version of the shared launcher, taken whole by scripts/update_launcher.py and not
 # edited here: change the shared launcher, then take the new version. tests/test_launcher_copy.py checks the folder.
 repository https://github.com/desmou/recomp-launcher
-commit 75117283109bfb250b314d9f0fd298ea1c1c8c10
+commit 0ef5f6bcc93ba404392bf021537057a18f51f6ec
 
 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  LICENSE
 f2d397d5fcd652e76f5f2e3b30c3cd0a15e14544c5fee99fc12d430a3ae31ac0  README.md
@@ -14,7 +14,7 @@ f7be77d4b57d97bf514b57ac0a16587456d3bb17a0a9cbdb7ff498e0a0109401  core/command.c
 1bfb8679711a26e44a64ac8421f07066f12ff80cdf0c0e96ec6ab2bc2579c66e  core/command.h
 f9a186c71091bb5e5053edf582efb05d3822bbf45cde92e4934cbe589b0bc2d7  core/disc.cpp
 2c1ddc5642293740b6715ab5bb2fc988dda5c1f44b4d7be0d07812a0c753066b  core/disc.h
-e557d014f3d392a72a5c6c55c08a0629af06e4e0bb9c5ba728e301c10bacd915  core/game_discs.h
+f3670b9821a7f9460d5ca47c53dcb070d29bfd5ac2540bc20bc538965a78d0a3  core/game_discs.h
 68973b50bc2b61bbfca52419baa9ca31bab881234b9f0d343d28da482a0f4f0f  core/layout.cpp
 0fe86702dd578e03f046be2761775abe34821f0dd07f1f34a1e4034becf12e8f  core/layout.h
 d1fab31b64a7249630a85efdd0ce36026006f8e1474770e517d37724878dd56c  core/move.cpp
