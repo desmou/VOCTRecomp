@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2
+
+- **The shared launcher.** The launcher is now the one the maintainer's recomps share (desmou/recomp-launcher,
+  version 2, taken into `src/recomp-launcher`; `release/game.json` is this game's part: its colours, title,
+  Home picture, icon and settings). Its settings are on the tabs every recomp has: Display (Window mode,
+  Aspect ratio, Smooth motion (experimental), VSync, Scaling), Controls and Build & updates. Aspect ratio,
+  Smooth motion, VSync and Scaling are kept in the game's own `settings.ini`, so the launcher, the game's
+  menu and RecompLauncher show the same choice.
+- A standard installation keeps the player's settings and saves in `%APPDATA%\Virtual On Cyber Troopers
+  Recomp` and the build in `%LOCALAPPDATA%\Virtual On Cyber Troopers Recomp`; on Linux everything is in
+  `~/.local/share/virtual-on-cyber-troopers-recomp`. The launcher moves an earlier version's files there
+  itself, once, and writes what it moved to `logs/moved.log`. The earlier Options page's widescreen and
+  smooth motion move into `settings.ini`.
+- The Linux program is `virtual-on-cyber-troopers-recomp`, in the tarball's
+  `Virtual-On-Cyber-Troopers-Recomp/` folder. The game is the same as in 0.1.1, built again.
+
 ## 0.1.1
 
 - **Smooth motion (experimental).** The fights at 60 pictures a second, or 120 for a screen of 120 Hz
