@@ -135,7 +135,8 @@ jobs:
           # (a home of its own: the pages of a launcher that is not set up yet)
           HOME="$RUNNER_TEMP/home" SDL_VIDEO_DRIVER=dummy SDL_AUDIODRIVER=dummy \
             "$RUNNER_TEMP"/unpacked/Virtual-On-Cyber-Troopers-Recomp/virtual-on-cyber-troopers-recomp --screenshot smoke/page
-          test "$(ls smoke/page-*.png | wc -l)" -eq 5
+          # (a page for each tab the sidebar shows: Home, Gameplay, Controls, Display, Graphics, Audio, Interface, Build & updates)
+          test "$(ls smoke/page-*.png | wc -l)" -eq 8
       - uses: actions/upload-artifact@v4
         with:
           name: linux-launcher
