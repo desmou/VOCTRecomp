@@ -1210,7 +1210,7 @@ bool shown_tab(Page tab) {
 int settings_rows(Page shown, int top, bool enabled, int bottom = 0, bool* across = nullptr) {
     int count = 0;
     for (const auto& f : fields) count += table[f.setting].page == int(shown);
-    const int step = count >= 8 ? 36 : 42;
+    const int step = count >= 9 ? 34 : count >= 8 ? 36 : 42;
     const bool wide_rows = bottom && top + count * step > bottom;
     const int per_row = std::min(count, 4), gap = 12, width = per_row ? (562 - (per_row - 1) * gap) / per_row : 0;
     if (across) *across = wide_rows;

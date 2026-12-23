@@ -1139,7 +1139,7 @@ int settings_page(Page page, int top, int bottom = 0, bool* across = nullptr) {
     for (size_t i = 0; i < table.size(); ++i)
         if (table[i].page == static_cast<int>(page)) on_page.push_back(i);
     std::stable_sort(on_page.begin(), on_page.end(), [](size_t a, size_t b) { return table[a].slot < table[b].slot; });
-    const int count = static_cast<int>(on_page.size()), step = count >= 8 ? 36 : 42;
+    const int count = static_cast<int>(on_page.size()), step = count >= 9 ? 34 : count >= 8 ? 36 : 42;
     const bool wide_rows = bottom && top + count * step > bottom;
     const int per_row = std::min(count, 4), gap = 12, width = per_row ? (562 - (per_row - 1) * gap) / per_row : 0;
     if (across) *across = wide_rows;

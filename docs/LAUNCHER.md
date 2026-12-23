@@ -98,8 +98,8 @@ writing the same key of `settings.ini`. The menu's tabs are the standard's: the 
 tab, name and choices (`satrecomp/port/settings_standard.cpp`), and the shared launcher's `consoles/saturn.json`
 offers the same.
 
-One departure from the standard's names, recorded as its rules ask: Window size's choices are written 2x to 6x, not
-2× to 6×, in all three places, because the menu's dot font has no ×.
+Window size's choices are written 2x to 6x, not 2× to 6×, in all three places: the menu's dot font has no ×, and
+the standard (`docs/SETTINGS.md`) writes x then, alike in all three.
 
 A `settings.ini` from an earlier version is read into today's keys once, by the launcher (the profile's `moves`) and
 by the game as it starts: Scaling's Whole pixels and Picture shape's whole window become Scaling mode, Scaling's

@@ -77,9 +77,10 @@ PAGES = {"Gameplay": 2, "Controls": 2, "Display": 0, "Graphics": 3, "Audio": 6, 
 CONSOLE_NAMES = ("ps2", "ps1", "saturn")
 # The pages settings can be on, numbered as core::Page and launcher_view::Page number them.
 PAGE_NUMBERS = {"gameplay": 1, "controls": 2, "display": 3, "graphics": 4, "audio": 5, "interface": 6, "accessibility": 7}
-# How many settings each tab has room for (42 apart from y 125, above its note; 36 apart for eight); Controls' start below
-# its cards or table, and go four across where one under another would leave its note no room.
-PAGE_ROWS = {"gameplay": 2, "controls": 4, "display": 8, "graphics": 8, "audio": 8, "interface": 8, "accessibility": 8}
+# How many settings each tab has room for (42 apart from y 125, above its note; 36 apart for eight, 34 for nine, which
+# leaves Display's note three lines); Controls' start below its cards or table, and go four across where one under
+# another would leave its note no room.
+PAGE_ROWS = {"gameplay": 2, "controls": 4, "display": 9, "graphics": 8, "audio": 8, "interface": 8, "accessibility": 8}
 # The kinds of shape the Home picture and the emblem are lists of (art.picture, art.emblem.items): each item's keys, and
 # its number in the launchers' Item.kind.
 ITEMS = {"gradient": ({"box", "from", "to", "angle"}, {"fill"}, 0), "dots": ({"x", "y", "size", "color"}, set(), 1),
