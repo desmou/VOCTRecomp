@@ -85,6 +85,26 @@ menu (Esc while playing) and RecompLauncher show and change the same choice. Win
 run-ahead, rumble, mesh as transparency, the FPS counter, the soundtrack, the keys and gamepads) are in its own menu.
 The game's menu names smooth motion's 120 "120 a second", and the setting itself "Smooth motion".
 
+## Settings not yet in all three places
+
+Every setting a player can change belongs in three places, under the same name, choices and default: the game's menu,
+this launcher and RecompLauncher (the shared launcher's `docs/RULES.md` and `docs/SETTINGS.md`). This version is not
+there yet. The owner chose on 2026-12-23 to release the move to the shared launcher first, since it changes nothing
+here: the earlier launcher offered the same settings as this one. A round for all five Saturn recomps brings them to
+the standard next, chiefly in the Saturn runtime's menu, which they share.
+
+| Setting (the menu's name) | The game's menu | Launcher | RecompLauncher |
+| --- | --- | --- | --- |
+| Run-ahead, Shader, Picture shape, FPS counter, Rumble, Touch controls, Custom soundtrack, Mesh as transparency | yes | no | no |
+| VSync | no | yes | yes |
+| Window size, Full screen as, CRT output, CRT screen | no | no | no: only in `settings.ini` |
+
+Names: the menu's "Widescreen (experimental)" is Aspect ratio on the launcher and in RecompLauncher; the menu's pages
+are Game, Display, Sound and Controls, not the standard's tabs; Scaling, Shader and Picture shape are not yet the
+standard's Scaling mode, Scaling filter and Aspect ratio, and Smooth motion's rates (60, 120 a second) are its Frame
+rate. Smooth motion is "Smooth motion (experimental)" on the launcher and in RecompLauncher, "Smooth motion" in the
+menu.
+
 ## Updates
 
 The Windows launcher updates itself through [WinSparkle](https://github.com/vslavik/winsparkle) 0.9.4. Each release
