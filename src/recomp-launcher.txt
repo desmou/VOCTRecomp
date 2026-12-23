@@ -1,7 +1,7 @@
 # src/recomp-launcher is this version of the shared launcher, taken whole by scripts/update_launcher.py and not
 # edited here: change the shared launcher, then take the new version. tests/test_launcher_copy.py checks the folder.
 repository https://github.com/desmou/recomp-launcher
-commit 59561e6c9f85ed12603a99829c0d73ddcfbab474
+commit cff15ae476be59cda50c0c9ca68cc15969ee1851
 
 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  LICENSE
 29f418dd8b26cd3d7ce84871e72ca1e6d8504e65a6896cc5120ce823d44d69be  README.md
@@ -34,7 +34,7 @@ e9d64ded86544244b414420cf45d9d79427111a89737624eb4044092d8a9bcde  docs/V2.md
 5608ac59affd40477406cb738b0539099a1ce3c705dc3bb50986718860165eb1  linux/LauncherLinux.cpp
 ed886c5fae08015912a6020c70aff0907aee3636a47806845ad85c9bd2d765d7  linux/LinuxBundle.cpp
 7f326cc1600d66a007b07620c5ad60ff268820034ad42a0347e71ccb0dd589a8  linux/LinuxBundle.h
-0a0eb4e0f128031f519890549e2fb5f6485dfc6749482d277e871e36ea7f0ae1  linux/LinuxView.cpp
+7e8ea5722b6c8ee6e6ce093370a9b74820e389ff0e57904e0474413d0aea0028  linux/LinuxView.cpp
 8d12f1b4c3b4ba5f4c844fc8566de984a27af6851d30fda5216e511d1e5190b3  linux/LinuxView.h
 1bc250dbd28d27910ef89a9be0e53042e13c7016ba531979221cf37990a2b7bc  tests/core/test_command.cpp
 25016577f70f72fe7851d258e51c449a8af9022d92665f08c32a0ac7b1226ac6  tests/core/test_core.cpp
