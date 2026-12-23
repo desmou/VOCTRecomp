@@ -34,6 +34,17 @@
   output and CRT screen; Scaling filter (Sharp, Smooth and the shaders); Rumble (Off, Low, Medium, High),
   Run-ahead and Touch controls; FPS counter. A `settings.ini` from before is read into the new keys once, by the
   launcher and by the game.
+- Checked again with the final package (shared launcher cff15ae) on 2026-12-23, in test folders on Windows 11 and
+  in WSL (Ubuntu 24.04). From the real 0.1.1, a standard installation and a Portable folder, each updated as
+  0.1.1's updater starts this version, with full screen, widescreen, smooth motion at 60 and the earlier
+  Scaling's smooth: the settings moved to the standard's names (Window mode Fullscreen, Aspect ratio, Frame rate,
+  Scaling filter Smooth), the save byte for byte, built again (362 s and 547 s) and `--verify` (the first 600
+  frames, every block run recompiled). On Linux the same from 0.1.1's own launcher, the files moved to
+  `~/.local/share/virtual-on-cyber-troopers-recomp` with a link, built again (299 s), `--verify`, and the
+  launcher's title drawn whole (it had been cut to "VIRTUAL ..." there). From empty folders: RecompLauncher's
+  setup (7.3 min, with the build tools this PC keeps for every recomp) and a Portable setup with those hidden, so
+  that it downloaded them from their publisher (4.7 min), each `--verify`. Not checked: a play past the first 600
+  frames, sound, or a controller.
 
 ## 0.1.1
 
