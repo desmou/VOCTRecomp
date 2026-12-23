@@ -4,8 +4,8 @@ Part of [Virtual On: Cyber Troopers Recomp](../README.md). Your own music files 
 the game's music. The game's music is CD audio, one disc track a song, so a file named after a song
 replaces that track wherever the game plays it. The game's own volume and fades still apply.
 
-The switch is Custom soundtrack, on the Sound page of the menu that Esc opens. It is on in the
-Enhanced preset, but without files nothing changes.
+The switch is Custom soundtrack, on the Audio tab of the launcher, of the menu that Esc opens
+or of RecompLauncher. It is on in the Enhanced preset, but without files nothing changes.
 
 ## Where the files go
 

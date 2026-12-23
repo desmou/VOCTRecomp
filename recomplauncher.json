@@ -21,7 +21,7 @@
     "program": ["Virtual-On-Cyber-Troopers-Recomp-Windows-x64.exe", "virtual-on-cyber-troopers-recomp"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/ebf4a83763cc9427/MK-81042/ready"]
+    "done": ["{data}/Installations/35a9dc348f7dfa43/MK-81042/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
@@ -31,53 +31,110 @@
   },
   "settings": [
     {
+      "id": "rumble",
+      "label": "Rumble",
+      "group": "Controls",
+      "help": "The gamepad shakes as the game asks; the Saturn's pad had no motor, so this is added. High: as strong as the game asks. Medium and Low: weaker.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Off", "args": ["--rumble=off"]},
+        {"label": "Low", "args": ["--rumble=low"]},
+        {"label": "Medium", "args": ["--rumble=medium"]},
+        {"label": "High", "args": ["--rumble=high"]}
+      ]
+    },
+    {
+      "id": "run_ahead",
+      "label": "Run-ahead",
+      "group": "Controls",
+      "help": "Shows the game a frame or two further on than it is, so that what you press is seen sooner. The game runs as without it; it takes two or three times the processor.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Off", "args": ["--run-ahead=off"]},
+        {"label": "1 frame", "args": ["--run-ahead=1"]},
+        {"label": "2 frames", "args": ["--run-ahead=2"]}
+      ]
+    },
+    {
+      "id": "touch_controls",
+      "label": "Touch controls",
+      "group": "Controls",
+      "help": "On-screen buttons for a touch screen. Automatic: shown on a touch device until a gamepad or a key is used. On: always shown. Off: never.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Automatic", "args": ["--touch-controls=automatic"]},
+        {"label": "On", "args": ["--touch-controls=on"]},
+        {"label": "Off", "args": ["--touch-controls=off"]}
+      ]
+    },
+    {
       "id": "window",
       "label": "Window mode",
       "group": "Display",
-      "help": "Automatic opens fullscreen in Big Picture and windowed on desktop.",
+      "help": "Automatic opens fullscreen in Big Picture and windowed on desktop. Borderless is an edgeless window as large as the screen, for overlays, recorders and RTX HDR.",
       "in": "args",
       "choices": [
         {"label": "Automatic", "args": []},
         {"label": "Windowed", "args": ["--windowed"]},
-        {"label": "Fullscreen", "args": ["--fullscreen"]}
+        {"label": "Fullscreen", "args": ["--fullscreen"]},
+        {"label": "Borderless", "args": ["--borderless"]}
+      ]
+    },
+    {
+      "id": "window_size",
+      "label": "Window size",
+      "group": "Display",
+      "help": "How large the window opens, in times the Saturn's 240 lines. It can be made any size by dragging its edges.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "2x", "args": ["--window-size=2x"]},
+        {"label": "3x", "args": ["--window-size=3x"]},
+        {"label": "4x", "args": ["--window-size=4x"]},
+        {"label": "5x", "args": ["--window-size=5x"]},
+        {"label": "6x", "args": ["--window-size=6x"]}
+      ]
+    },
+    {
+      "id": "scaling_mode",
+      "label": "Scaling mode",
+      "group": "Display",
+      "help": "Fit makes the picture as large as fits, in its shape. Whole pixels keeps every Saturn line the same height, with a border round it. Stretch fills the window.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Fit", "args": ["--scaling-mode=fit"]},
+        {"label": "Whole pixels", "args": ["--scaling-mode=whole"]},
+        {"label": "Stretch", "args": ["--scaling-mode=stretch"]}
+      ]
+    },
+    {
+      "id": "smooth",
+      "label": "Frame rate",
+      "group": "Display",
+      "help": "Experimental: pictures in between the game's own 30 a second, drawn by the game with the robots, their shots, the camera and the floor part of the way. The newest picture comes a frame later. 120 fps is for a screen of 120 Hz or more; on a slower computer the game may slow there while things move, and 60 fps keeps its speed. Not with run-ahead. The game itself still runs as on the Saturn.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Original", "args": ["--smooth-motion=off"]},
+        {"label": "60 fps", "args": ["--smooth-motion=60"]},
+        {"label": "120 fps", "args": ["--smooth-motion=120"]}
       ]
     },
     {
       "id": "aspect",
       "label": "Aspect ratio",
       "group": "Display",
-      "help": "Widescreen is experimental: the fights show more of the arena at the sides, with the gauges at the edges of the screen. The menus and the opening movie stay 4:3.",
+      "help": "Widescreen is experimental: the fights show more of the arena at the sides, with the gauges at the edges of the screen. The menus and the opening movie stay 4:3. Square pixels shows each of the Saturn's pixels square, a little wider than 4:3.",
       "in": "args",
       "choices": [
         {"label": "In-game setting", "args": []},
         {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
-        {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
-      ]
-    },
-    {
-      "id": "smooth",
-      "label": "Smooth motion (experimental)",
-      "group": "Display",
-      "help": "Smooth motion is experimental: pictures in between the game's own 30 a second, drawn by the game with the robots, their shots, the camera and the floor part of the way. The newest picture comes a frame later. 120 is for a screen of 120 Hz or more; on a slower computer the game may slow there while things move, and 60 keeps its speed. Not with run-ahead. The game itself still runs as on the Saturn.",
-      "in": "args",
-      "choices": [
-        {"label": "In-game setting", "args": []},
-        {"label": "Off", "args": ["--smooth-motion=off"]},
-        {"label": "60 a second", "args": ["--smooth-motion=60"]},
-        {"label": "120 a second, for a 120 Hz screen", "args": ["--smooth-motion=120"]}
-      ]
-    },
-    {
-      "id": "scaling",
-      "label": "Scaling",
-      "group": "Display",
-      "help": "Sharp fills the screen. Whole pixels keeps every Saturn line the same height, with a thin border. Smooth softens the pixels.",
-      "in": "args",
-      "choices": [
-        {"label": "In-game setting", "args": []},
-        {"label": "Sharp", "args": ["--scaling=sharp"]},
-        {"label": "Whole pixels", "args": ["--scaling=whole"]},
-        {"label": "Smooth", "args": ["--scaling=smooth"]}
+        {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]},
+        {"label": "Square pixels", "args": ["--aspect=square"]}
       ]
     },
     {
@@ -90,6 +147,94 @@
         {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--vsync=off"]},
         {"label": "On", "args": ["--vsync=on"]}
+      ]
+    },
+    {
+      "id": "crt_output",
+      "label": "CRT output",
+      "group": "Display",
+      "help": "For a CRT of 15 kHz (CRT Emudriver on Windows, or a desktop at 15 kHz): the game goes full screen on it in 240 lines at the Saturn's own rate. TV: a consumer TV's ranges. Arcade monitor: a standard-resolution arcade monitor's.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Off", "args": ["--crt-output=off"]},
+        {"label": "TV", "args": ["--crt-output=tv"]},
+        {"label": "Arcade monitor", "args": ["--crt-output=arcade"]}
+      ]
+    },
+    {
+      "id": "crt_screen",
+      "label": "CRT screen",
+      "group": "Display",
+      "help": "Which screen is the CRT. Auto: the one with 576 lines or fewer, else the main one.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Auto", "args": ["--crt-screen=auto"]},
+        {"label": "Main", "args": ["--crt-screen=main"]},
+        {"label": "Second", "args": ["--crt-screen=second"]},
+        {"label": "Third", "args": ["--crt-screen=third"]},
+        {"label": "Fourth", "args": ["--crt-screen=fourth"]}
+      ]
+    },
+    {
+      "id": "scaling_filter",
+      "label": "Scaling filter",
+      "group": "Graphics",
+      "help": "How the picture is enlarged. Sharp keeps each pixel sharp; Smooth softens it; the others draw it through one of RetroArch's shaders: CRT screens, scanlines, or xBRZ and ScaleFX for smooth edges. Your own: the first .slangp preset in the shaders folder beside the game's settings.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Sharp", "args": ["--scaling-filter=sharp"]},
+        {"label": "Smooth", "args": ["--scaling-filter=smooth"]},
+        {"label": "CRT Geom", "args": ["--scaling-filter=crt-geom"]},
+        {"label": "CRT Lottes", "args": ["--scaling-filter=crt-lottes"]},
+        {"label": "CRT Royale", "args": ["--scaling-filter=crt-royale"]},
+        {"label": "CRT Guest", "args": ["--scaling-filter=crt-guest"]},
+        {"label": "CRT Light", "args": ["--scaling-filter=crt-light"]},
+        {"label": "Scanlines: light", "args": ["--scaling-filter=scanlines-light"]},
+        {"label": "Scanlines: strong", "args": ["--scaling-filter=scanlines-strong"]},
+        {"label": "Scanlines: OSSC", "args": ["--scaling-filter=scanlines-ossc"]},
+        {"label": "Scanlines: dark", "args": ["--scaling-filter=scanlines-dark"]},
+        {"label": "xBRZ", "args": ["--scaling-filter=xbrz"]},
+        {"label": "ScaleFX", "args": ["--scaling-filter=scalefx"]},
+        {"label": "Your own", "args": ["--scaling-filter=your-own"]}
+      ]
+    },
+    {
+      "id": "mesh",
+      "label": "Mesh as transparency",
+      "group": "Graphics",
+      "help": "The Saturn draws some see-through things (shadows, glass, effects) as a checkerboard that a television of its time blurred together. On: each drawn at half strength over what is behind it, as it looked then.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Off", "args": ["--mesh=off"]},
+        {"label": "On", "args": ["--mesh=on"]}
+      ]
+    },
+    {
+      "id": "soundtrack",
+      "label": "Custom soundtrack",
+      "group": "Audio",
+      "help": "Music files named after the game's songs, in a soundtrack folder beside settings.ini, play in place of the disc's (docs/SOUNDTRACK.md).",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Off", "args": ["--soundtrack=off"]},
+        {"label": "On", "args": ["--soundtrack=on"]}
+      ]
+    },
+    {
+      "id": "fps_counter",
+      "label": "FPS counter",
+      "group": "Interface",
+      "help": "Rates over the last second in the picture's top left corner: the pictures sent to the screen, the Saturn's frames run, and how many pictures were new.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": []},
+        {"label": "Off", "args": ["--fps-counter=off"]},
+        {"label": "On", "args": ["--fps-counter=on"]}
       ]
     }
   ],

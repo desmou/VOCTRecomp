@@ -72,38 +72,39 @@ into the game's `settings.ini`, and its full screen choice becomes Window mode.
 ## The pages
 
 - **Home**: Choose disc…, Build game or Play, whichever is next, and how far a build is.
-- **Display**: Window mode, Aspect ratio (Original (4:3), or Widescreen (16:9, experimental):
-  [WIDESCREEN.md](WIDESCREEN.md)), Smooth motion (experimental): Off, 60 a second, 120 a second, for a 120 Hz screen ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)),
-  VSync and Scaling (Sharp, Whole pixels, Smooth).
-- **Controls**: what each Saturn button is on a keyboard and on a gamepad.
+- **Controls**: Rumble (Off, Low, Medium, High), Run-ahead (Off, 1 frame, 2 frames), Touch controls (Automatic, On,
+  Off), and what each Saturn button is on a keyboard and on a gamepad.
+- **Display**: Window mode (Windowed, Fullscreen, Borderless), Window size (2x to 6x), Scaling mode (Fit, Whole
+  pixels, Stretch), Frame rate (Original, 60 or 120 fps: [SMOOTH_MOTION.md](SMOOTH_MOTION.md)), Aspect ratio
+  (Original (4:3), Widescreen (16:9, experimental) or Square pixels: [WIDESCREEN.md](WIDESCREEN.md)), VSync, CRT
+  output (Off, TV, Arcade monitor) and CRT screen (Auto, Main, Second, Third, Fourth).
+- **Graphics**: Scaling filter (Sharp, Smooth, or one of RetroArch's shaders: CRT Geom, CRT Lottes, CRT Royale, CRT
+  Guest, CRT Light, four kinds of scanlines, xBRZ, ScaleFX, Your own) and Mesh as transparency.
+- **Audio**: Custom soundtrack ([SOUNDTRACK.md](SOUNDTRACK.md)).
+- **Interface**: FPS counter.
 - **Build & updates**: Build again, Set up from disc…, Choose installation folder…, the log, the Read me, the version,
   and on Windows Check for Updates… and Check for launcher updates automatically.
 
-Aspect ratio, Smooth motion, VSync and Scaling are kept in the game's own `settings.ini`, so the launcher, the game's
-menu (Esc while playing) and RecompLauncher show and change the same choice. Window mode is the launcher's
-(`launcher.ini`); F11 and Alt+Enter switch it while playing. The rest of the game's options (the picture, the sound,
-run-ahead, rumble, mesh as transparency, the FPS counter, the soundtrack, the keys and gamepads) are in its own menu.
-The game's menu names smooth motion's 120 "120 a second", and the setting itself "Smooth motion".
+Every setting is kept in the game's own `settings.ini`, so the launcher, the game's menu (Esc while playing) and
+RecompLauncher show and change the same choice. Window mode is there too (an earlier launcher kept it in
+`launcher.ini`); F11 and Alt+Enter switch it while playing, and keep it. Window size, CRT output and CRT screen take
+effect when the game next starts. The keys and gamepads are set in the game's own menu.
 
-## Settings not yet in all three places
+## Settings in three places
 
-Every setting a player can change belongs in three places, under the same name, choices and default: the game's menu,
-this launcher and RecompLauncher (the shared launcher's `docs/RULES.md` and `docs/SETTINGS.md`). This version is not
-there yet. The owner chose on 2026-12-23 to release the move to the shared launcher first, since it changes nothing
-here: the earlier launcher offered the same settings as this one. A round for all five Saturn recomps brings them to
-the standard next, chiefly in the Saturn runtime's menu, which they share.
+Every setting a player can change is in three places, under the same name, choices and default: the game's menu, this
+launcher and RecompLauncher (the shared launcher's `docs/RULES.md` and `docs/SETTINGS.md`), all three reading and
+writing the same key of `settings.ini`. The menu's tabs are the standard's: the Saturn runtime gives each setting its
+tab, name and choices (`satrecomp/port/settings_standard.cpp`), and the shared launcher's `consoles/saturn.json`
+offers the same.
 
-| Setting (the menu's name) | The game's menu | Launcher | RecompLauncher |
-| --- | --- | --- | --- |
-| Run-ahead, Shader, Picture shape, FPS counter, Rumble, Touch controls, Custom soundtrack, Mesh as transparency | yes | no | no |
-| VSync | no | yes | yes |
-| Window size, Full screen as, CRT output, CRT screen | no | no | no: only in `settings.ini` |
+One departure from the standard's names, recorded as its rules ask: Window size's choices are written 2x to 6x, not
+2× to 6×, in all three places, because the menu's dot font has no ×.
 
-Names: the menu's "Widescreen (experimental)" is Aspect ratio on the launcher and in RecompLauncher; the menu's pages
-are Game, Display, Sound and Controls, not the standard's tabs; Scaling, Shader and Picture shape are not yet the
-standard's Scaling mode, Scaling filter and Aspect ratio, and Smooth motion's rates (60, 120 a second) are its Frame
-rate. Smooth motion is "Smooth motion (experimental)" on the launcher and in RecompLauncher, "Smooth motion" in the
-menu.
+A `settings.ini` from an earlier version is read into today's keys once, by the launcher (the profile's `moves`) and
+by the game as it starts: Scaling's Whole pixels and Picture shape's whole window become Scaling mode, Scaling's
+Smooth and the Shader become Scaling filter, Picture shape's square pixels become Aspect ratio's Square pixels, and
+Full screen as borderless becomes Window mode's Borderless. `launcher.ini`'s `fullscreen` line becomes Window mode.
 
 ## Updates
 
@@ -118,16 +119,20 @@ download the new tarball and start the program in it: it offers to update the in
 
 ```text
 --prepare-content --game=DISC
---play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--vsync=off|on] [--scaling=sharp|whole|smooth]
-       [--smooth-motion=off|60|120]
+--play [--game=DISC] [--windowed|--fullscreen|--borderless] [--window-size=2x|3x|4x|5x|6x] [--scaling-mode=fit|whole|stretch]
+       [--smooth-motion=off|60|120] [--aspect=4:3|16:9|square] [--vsync=off|on] [--crt-output=off|tv|arcade]
+       [--crt-screen=auto|main|second|third|fourth] [--rumble=off|low|medium|high] [--run-ahead=off|1|2]
+       [--touch-controls=automatic|on|off]
+       [--scaling-filter=sharp|smooth|crt-geom|crt-lottes|crt-royale|crt-guest|crt-light|scanlines-light|scanlines-strong|scanlines-ossc|scanlines-dark|xbrz|scalefx|your-own]
+       [--mesh=off|on] [--soundtrack=off|on] [--fps-counter=off|on]
 --verify
 ```
 
 `--prepare-content` builds with no window and prints `progress <0..1> <text>` lines. `--play` starts the game and
 waits for it; a disc given is for that start alone. A setting given to `--play` is written to the game's
-`settings.ini` (the word `menu` RecompLauncher's earlier profile passed leaves it as it is). `--verify` runs the
-built game's first 600 frames with no window. With `RECOMPLAUNCHER=1` or `RECOMPLAUNCHER_DATA` set, the folder
-RecompLauncher names takes the place of both of yours.
+`settings.ini` (the window for that start alone; the word `menu` RecompLauncher's earlier profile passed leaves it
+as it is). `--verify` runs the built game's first 600 frames with no window. With `RECOMPLAUNCHER=1` or
+`RECOMPLAUNCHER_DATA` set, the folder RecompLauncher names takes the place of both of yours.
 
 [`recomplauncher.json`](../recomplauncher.json) tells [RecompLauncher](https://recomplauncher.com) all of this: what
 to ask the player for (the Saturn disc), the setup step, how to start the game, where saves, settings and logs are,

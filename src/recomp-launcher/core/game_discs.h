@@ -47,8 +47,9 @@ inline std::vector<core::disc::DiscItems> items() {
     for (const auto& d : game::commands::discs) out.push_back({d.setup, d.play, d.env});
     return out;
 }
+// The images looked at beside the chosen disc for the others (other_disc_formats: those the game reads for them).
 inline std::vector<std::string> formats() {
-    return {game::commands::disc_formats.begin(), game::commands::disc_formats.end()};
+    return {game::commands::other_disc_formats.begin(), game::commands::other_disc_formats.end()};
 }
 inline std::string text_of(const fs::path& p) {
     auto u = p.u8string();
@@ -87,7 +88,12 @@ inline std::vector<core::disc::Placed> in_drive(std::vector<core::disc::Placed> 
 inline core::disc::Given given(core::disc::Chosen discs, const fs::path& chosen, const core::disc::PathText& setup_path,
                                const core::disc::PathText& play_path) {
     discs.chosen = chosen;
-    return core::disc::given(in_drive(placed(discs), chosen), wants(), items(), chosen, setup_path, play_path);
+    auto out = core::disc::given(in_drive(placed(discs), chosen), wants(), items(), chosen, setup_path, play_path);
+    // (an earlier launcher's variables for the discs are cleared, so the game is given only these: env_legacy)
+    for (const auto& d : game::commands::discs)
+        for (auto& name : split(d.env_legacy))
+            if (!name.empty()) out.environment.try_emplace(name);
+    return out;
 }
 // The status line's note: the profile's words for the disc chosen, then for the first disc the game takes that was not
 // found.

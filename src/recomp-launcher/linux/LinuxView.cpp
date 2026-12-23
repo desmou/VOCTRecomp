@@ -598,8 +598,17 @@ bool checkbox(const char* text, bool* value, int x, int y, int w, bool enabled) 
 
 bool field(const char* name, int* index, const char* const* items, int count, int y, bool enabled) {
     print(376, float(y + 5), 222, 24, body_font, 15, name, col(theme::white));
+    return list_box(name, index, items, count, 615, y, 323, enabled);
+}
+
+bool field_at(const char* name, int* index, const char* const* items, int count, int x, int y, int w, bool enabled) {
+    print(float(x), float(y), float(w), 22, body_font, 15, name, col(theme::white));
+    return list_box(name, index, items, count, x, y + 23, w, enabled);
+}
+
+bool list_box(const char* name, int* index, const char* const* items, int count, int x, int y, int w, bool enabled) {
     bool changed = false;
-    const float fx = 615, fy = float(y), fw = 323, fh = 28;
+    const float fx = float(x), fy = float(y), fw = float(w), fh = 28;
     const ImVec4 input = ImGui::ColorConvertU32ToFloat4(col(theme::input));
     ImGui::SetCursorScreenPos(at(fx, fy));
     ImGui::BeginDisabled(!enabled);

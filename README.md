@@ -25,35 +25,50 @@ Troopers* (USA) Saturn disc. This project cannot help you find game files.
 
 Each can be turned off. With everything off the game runs as it did on the Saturn.
 
-- **Rumble.** The Saturn's pad had no motor, so this is new: in a fight, a gamepad that can rumble
-  shakes when your robot is hit, harder when it is destroyed, long when you destroy the other, with a
-  tap when your shot hits. In versus each player's gamepad shakes for their own robot. On by default;
-  Rumble on the Controls page of the menu turns it off ([docs/RUMBLE.md](docs/RUMBLE.md)).
+- **Rumble.** The Saturn's pad had no motor, so this is new: in a fight, a gamepad that can rumble shakes
+  when your robot is hit, harder when it is destroyed, long when you destroy the other, with a tap when
+  your shot hits. In versus each player's gamepad shakes for their own robot. High by default; Rumble on
+  the Controls tab makes it Medium, Low or Off ([docs/RUMBLE.md](docs/RUMBLE.md)).
 - **Widescreen (experimental).** The fights fill a 16:9 picture, with more of the arena at both sides,
-  and in the arcade mode the gauges move to the screen's edges. The menus and the movie stay 4:3. Off
-  by default: Aspect ratio on the launcher's Display page or Widescreen on the menu's Display page, or `--widescreen`.
-  The known issues are in [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
+  and in the arcade mode the gauges move to the screen's edges. The menus and the movie stay 4:3. Off by
+  default: Aspect ratio on the Display tab, or `--widescreen`. The known issues are in
+  [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
 - **The Twin Stick on a gamepad.** Sega made a pair of joysticks for this game. Answer TWIN STICK to the
   game's first question, and a gamepad's two sticks are the two levers, its triggers and shoulder
   buttons the levers' triggers and buttons. Player 1's keyboard matches: W A S D and I J K L.
 - **A custom soundtrack.** Music files named after the game's songs, in a `soundtrack` folder beside
   `settings.ini`, play in place of the disc's ([docs/SOUNDTRACK.md](docs/SOUNDTRACK.md)).
 - **Mesh as transparency.** The Saturn draws the blast domes and the robots' effects as a checkerboard
-  that a television of its time blurred into see-through. On, they are drawn see-through. Off by
-  default: the menu's Display page (graphics card renderer only).
-- **Smooth motion (experimental).** The fights at 60 pictures a second, or 120 for a screen of 120 Hz
-  or more, from the game's 30: the game itself draws the pictures in between, with the robots, their
-  shots, the camera and the floor part of the way. Off by default: Smooth motion on the launcher's
-  Display page or the menu's Display page. The newest picture is seen a frame later, the lock-on marks
-  and gauges stay at 30, and split-screen versus keeps its 30. At 120 a slower computer may slow the
-  game while things move; 60 keeps its speed: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
+  that a television of its time blurred into see-through. On, they are drawn see-through. Off by default:
+  Mesh as transparency on the Graphics tab (graphics card renderer only).
+- **Smooth motion (experimental).** The fights at 60 pictures a second, or 120 for a screen of 120 Hz or
+  more, from the game's 30: the game itself draws the pictures in between, with the robots, their shots,
+  the camera and the floor part of the way. Original by default: Frame rate on the Display tab. The
+  newest picture is seen a frame later, the lock-on marks and gauges stay at 30, and split-screen versus
+  keeps its 30. At 120 fps a slower computer may slow the game while things move; 60 fps keeps its speed:
+  [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner: the pictures sent to the screen, the
   Saturn's frames (60 at full speed) and the new pictures (30 in a fight, 60 or 120 with smooth
-  motion). Off by default: the menu's
-  Display page.
+  motion). Off by default: FPS counter on the Interface tab.
 - **What satrecomp gives every port:** a launcher, a menu in the game (Esc), keys and gamepads set up
   to your liking, run-ahead against input lag, save states, pause and speed
   ([satrecomp/docs/FEATURES.md](satrecomp/docs/FEATURES.md)).
+
+## Settings
+
+Every setting is in three places, under the same name, with the same choices and default: the launcher's
+tabs, the game's menu (Esc while playing) and RecompLauncher's settings. A change takes effect at once,
+but Window size, CRT output and CRT screen take effect when the game next starts.
+
+| Tab | Settings |
+| --- | --- |
+| Controls | Rumble (Off, Low, Medium, High), Run-ahead, Touch controls |
+| Display | Window mode (Windowed, Fullscreen, Borderless), Window size (2x to 6x), Scaling mode (Fit, Whole pixels, Stretch), Frame rate (Original, 60 or 120 fps), Aspect ratio (Original (4:3), Widescreen (16:9, experimental), Square pixels), VSync, CRT output, CRT screen |
+| Graphics | Scaling filter (Sharp, Smooth, CRT and scanline shaders, xBRZ, ScaleFX, your own), Mesh as transparency |
+| Audio | Custom soundtrack |
+| Interface | FPS counter |
+
+Window size counts times the Saturn's 240 lines, written 2x to 6x: the menu's letters have no ×.
 
 ## The disc
 

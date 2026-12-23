@@ -632,14 +632,23 @@ float text_width(std::string_view text) {
     ReleaseDC(main_window, dc);
     return static_cast<float>(size.cx / scale);
 }
-HWND field(Page which, const wchar_t* title, int id, int y) {
-    label(which, title, 376, y + 5, 222, 24);
+namespace {
+HWND list_box(Page which, int id, int x, int y, int w) {
     auto box = add(which, L"COMBOBOX", L"", id,
-                   CBS_DROPDOWNLIST | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED | WS_TABSTOP | WS_VSCROLL, 615, y, 323,
+                   CBS_DROPDOWNLIST | CBS_HASSTRINGS | CBS_OWNERDRAWFIXED | WS_TABSTOP | WS_VSCROLL, x, y, w,
                    250, true);
     SetWindowTheme(box, high_contrast ? nullptr : L"DarkMode_CFD", nullptr);
     SetWindowSubclass(box, field_proc, 2, 0);
     return box;
+}
+}
+HWND field(Page which, const wchar_t* title, int id, int y) {
+    label(which, title, 376, y + 5, 222, 24);
+    return list_box(which, id, 615, y, 323);
+}
+HWND field_at(Page which, const wchar_t* title, int id, int x, int y, int w) {
+    label(which, title, x, y, w, 22);
+    return list_box(which, id, x, y + 23, w);
 }
 HWND checkbox(Page which, const wchar_t* title, int id, int x, int y, int w) {
     auto child = add(which, L"BUTTON", title, id, BS_AUTOCHECKBOX | WS_TABSTOP, x, y, w, 28);

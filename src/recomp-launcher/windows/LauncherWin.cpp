@@ -1085,7 +1085,8 @@ void click(bool disc = false, bool reuse = false, fs::path input = {}, bool agai
 }
 // Another disc of the game, chosen by hand: kept when it is one the game takes and was not found already.
 void add_disc_by_hand() {
-    auto image = choose_image();
+    auto image = choose(main_window, L"Choose the image of another disc of " GAME_APP_W,
+                        GAME_SYSTEM_W L" disc images" GAME_OTHER_DISC_PATTERN_W L"All files\0*.*\0");
     if (image.empty()) return;
     auto discs = kept_discs();
     image = fs::absolute(image);
@@ -1130,24 +1131,35 @@ bool has_settings(Page page) {
 
 // The settings of one page, in the order of their slots, each a row 42 apart from `top`, with control ids from 300 by
 // their place in game::settings. Returns the place below the last.
-int settings_page(Page page, int top) {
+// A tab's settings from `top`, one under another, 42 apart (36 for a tab of eight, so that its note keeps room under
+// them). Where they would go past `bottom` (0: no such end), up to four go across, each name over its list (`across`
+// says so). Returns where they end.
+int settings_page(Page page, int top, int bottom = 0, bool* across = nullptr) {
     std::vector<size_t> on_page;
     for (size_t i = 0; i < table.size(); ++i)
         if (table[i].page == static_cast<int>(page)) on_page.push_back(i);
     std::stable_sort(on_page.begin(), on_page.end(), [](size_t a, size_t b) { return table[a].slot < table[b].slot; });
+    const int count = static_cast<int>(on_page.size()), step = count >= 8 ? 36 : 42;
+    const bool wide_rows = bottom && top + count * step > bottom;
+    const int per_row = std::min(count, 4), gap = 12, width = per_row ? (562 - (per_row - 1) * gap) / per_row : 0;
+    if (across) *across = wide_rows;
     int y = top;
-    for (size_t i : on_page) {
+    for (int n = 0; n < count; ++n) {
+        const size_t i = on_page[static_cast<size_t>(n)];
         const auto& s = table[i];
-        Field f{view::field(page, wide(s.label).c_str(), 300 + static_cast<int>(i), y), i, {}};
+        const int id = 300 + static_cast<int>(i);
+        Field f{wide_rows ? view::field_at(page, wide(s.label).c_str(), id, 376 + n % 4 * (width + gap), top + n / 4 * 60, width)
+                          : view::field(page, wide(s.label).c_str(), id, y),
+                i, {}};
         for (const auto& choice : s.choices) {
             if (choice.hidden) continue;  // (listed once a file says it)
             item(f.box, static_cast<int>(f.values.size()), wide(choice.label).c_str());
             f.values.emplace_back(choice.value);
         }
         fields.push_back(std::move(f));
-        y += 42;
+        y += step;
     }
-    return y;
+    return wide_rows ? top + (count + 3) / 4 * 60 : y;
 }
 
 LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
@@ -1206,12 +1218,16 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 
             // below the two device cards drawn at the top of the page (launcher_view::input_devices), or the table of the
             // console's buttons (launcher_view::controls_bottom)
+            // (the settings across where one under another would leave the note, the button and the hint no room)
             const int controls_top = view::controls_bottom() + 16;
-            const int controls_end = settings_page(Page::Controls, controls_top);
+            const bool keys = !game::commands::keys_file.empty();
+            bool across = false;
+            const int controls_end = settings_page(Page::Controls, controls_top, keys ? 401 : 407, &across);
             view::label(Page::Controls, GAME_TEXT_CONTROLS_W, 376, controls_end + 2, 562, 42);
-            if (!game::commands::keys_file.empty())
+            if (keys)
                 keys_button = view::button(Page::Controls, L"Edit keys…", 108, 375, controls_end + 52, 240, 40);
-            controls_hint = view::label(Page::Controls, L"", keys_button ? 632 : 376, controls_end + 62, keys_button ? 306 : 562, 24);
+            controls_hint = view::label(Page::Controls, L"", keys_button ? 632 : 376, controls_end + (keys_button || !across ? 62 : 44),
+                                        keys_button ? 306 : 562, 24);
 
             change_folder = view::button(Page::Build, L"Choose installation folder…", 107, 375, 140, 270, 38);
             alternate_disc = view::button(Page::Build, game::editions.empty() ? L"Set up from disc…" : L"Set up from disc or patch…",

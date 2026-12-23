@@ -2,9 +2,10 @@
 
 Part of [Virtual On: Cyber Troopers Recomp](../README.md).
 
-The Saturn's pad had no motor, so the game never asks for this: it is added. It is on by default, for
-a gamepad that can rumble. Rumble on the Controls page of the menu that Esc opens (or Start and Back
-together on a gamepad) turns it off, and `--features rumble=1` does for one run.
+The Saturn's pad had no motor, so the game never asks for this: it is added. High by default, for a
+gamepad that can rumble; Rumble on the Controls tab of the launcher, of the menu that Esc opens (or
+Start and Back together on a gamepad) or of RecompLauncher makes it Medium, Low or Off, and
+`--features rumble=1` turns it off for one run.
 
 It shakes only while a round is being fought:
 

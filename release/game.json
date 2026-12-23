@@ -47,18 +47,60 @@
   "settings": [
     {
       "name": "smooth",
-      "label": "Smooth motion (experimental)",
+      "label": "Frame rate",
       "page": "display",
-      "slot": 2,
+      "slot": 3,
       "store": "file",
       "file": "settings.ini",
       "key": "features.smooth_motion",
       "moved_from": "smooth_motion",
       "unchanged": ["--smooth-motion=menu"],
       "choices": [
-        {"label": "Off", "value": "0", "play": "--smooth-motion=off"},
-        {"label": "60 a second", "value": "1", "play": "--smooth-motion=60"},
-        {"label": "120 a second, for a 120 Hz screen", "value": "2", "play": "--smooth-motion=120"}
+        {"label": "Original", "value": "0", "play": "--smooth-motion=off"},
+        {"label": "60 fps", "value": "1", "play": "--smooth-motion=60"},
+        {"label": "120 fps", "value": "2", "play": "--smooth-motion=120"}
+      ],
+      "default": "0"
+    },
+    {
+      "name": "mesh",
+      "label": "Mesh as transparency",
+      "page": "graphics",
+      "slot": 1,
+      "store": "file",
+      "file": "settings.ini",
+      "key": "features.mesh_transparency",
+      "choices": [
+        {"label": "Off", "value": "0", "play": "off"},
+        {"label": "On", "value": "1", "play": "on"}
+      ],
+      "default": "0"
+    },
+    {
+      "name": "soundtrack",
+      "label": "Custom soundtrack",
+      "page": "audio",
+      "slot": 0,
+      "store": "file",
+      "file": "settings.ini",
+      "key": "features.custom_soundtrack",
+      "choices": [
+        {"label": "Off", "value": "0", "play": "off"},
+        {"label": "On", "value": "1", "play": "on"}
+      ],
+      "default": "1"
+    },
+    {
+      "name": "fps_counter",
+      "label": "FPS counter",
+      "page": "interface",
+      "slot": 0,
+      "store": "file",
+      "file": "settings.ini",
+      "key": "features.fps_counter",
+      "choices": [
+        {"label": "Off", "value": "0", "play": "off"},
+        {"label": "On", "value": "1", "play": "on"}
       ],
       "default": "0"
     }

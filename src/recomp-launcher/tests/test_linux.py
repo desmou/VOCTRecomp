@@ -456,7 +456,8 @@ class SaturnLauncher(LinuxLauncher):
         self.assertEqual(self.sh("discs", f"cat {data}/launcher.ini"), f"[Launcher]\ndisc={one}\n")
 
         # Settings for a run are kept in the game's settings.ini, where its own menu reads them.
-        self.sh("discs", '"$HOME/.local/bin/$P" play --aspect=16:9 --smooth-motion=120 --controller=3d --scaling=menu')
+        self.sh("discs", '"$HOME/.local/bin/$P" play --aspect=16:9 --smooth-motion=120 --controller=3d --scaling-mode=whole '
+                         '--rumble=low --scaling-filter=crt-royale')
         game = self.sh("discs", 'cat "$R.game"').splitlines()
         self.assertEqual(game[0], f"cwd {self.root}/discs/home/.local/share/{self.id}")
         args = [line[4:] for line in game if line.startswith("arg ")]
@@ -464,9 +465,10 @@ class SaturnLauncher(LinuxLauncher):
         self.assertIn("--widescreen", args)
         self.assertIn(f"EXD_TOOL_CACHE={self.root}/discs/home/.local/share/{self.id}/Tools", game)
         ini = self.sh("discs", f"cat {data}/settings.ini")
-        for line in ("[features]", "widescreen=1", "smooth_motion=2", "analog_pad=2"):
+        for line in ("[features]", "widescreen=1", "smooth_motion=2", "analog_pad=2", "scaling_mode=1", "rumble=2",
+                     "scaling_filter=4"):
             self.assertIn(line + "\n", ini)
-        self.assertNotIn("display_scaling", ini)  # (menu: as the game's menu left it)
+        self.assertNotIn("window_mode", ini)  # (the window for a run alone: put back as it was)
         self.assertEqual(self.sh("discs", f"cat {data}/launcher.ini"), f"[Launcher]\ndisc={one}\n")
 
         # RecompLauncher's words name the discs for its run alone; an empty one is an optional disc not given.
@@ -485,16 +487,19 @@ class SaturnLauncher(LinuxLauncher):
     def test_settings_an_earlier_launcher_kept_are_moved(self):
         self.discs("moved")
         data = '"$HOME/.local/share/$P"'
+        # (and the game's own keys from before its settings had the standard's names)
         self.sh("moved", f'mkdir -p {data}; printf "disc=$D/Diver (Disc 1).iso\\nwidescreen=1\\nsmooth_motion=1\\nfullscreen=1\\n" '
-                         f'> {data}/launcher.ini; printf "[features]\\nsmooth_motion=2\\n" > {data}/settings.ini; '
-                         '"$D/$P" setup "$D/Diver (Disc 1).iso"')
-        # (moved when the settings are first read: the window, or Play; the value the game's file has already kept)
+                         f'> {data}/launcher.ini; printf "[features]\\nsmooth_motion=2\\ndisplay_scaling=2\\ndisplay_shape=1\\n'
+                         f'display_borderless=1\\n" > {data}/settings.ini; "$D/$P" setup "$D/Diver (Disc 1).iso"')
+        # (moved when the settings are first read: the window, or Play; the value the game's file has already kept; full
+        # screen as borderless, Borderless; Smooth, the Smooth scaling filter; square pixels left to the game, the file
+        # saying widescreen)
         self.sh("moved", '"$HOME/.local/bin/$P" play')
-        self.assertEqual(self.sh("moved", f"cat {data}/launcher.ini"),
-                         f"disc={self.root}/moved/dl/Diver (Disc 1).iso\nfullscreen=1\n")
-        self.assertEqual(self.sh("moved", f"cat {data}/settings.ini"), "[features]\nsmooth_motion=2\nwidescreen=1\n")
+        self.assertEqual(self.sh("moved", f"cat {data}/launcher.ini"), f"disc={self.root}/moved/dl/Diver (Disc 1).iso\n")
+        self.assertEqual(self.sh("moved", f"cat {data}/settings.ini"),
+                         "[features]\nsmooth_motion=2\ndisplay_scaling=\ndisplay_shape=1\ndisplay_borderless=\nwindow_mode=2\n"
+                         "widescreen=1\nscaling_filter=1\n")
         args = [line[4:] for line in self.sh("moved", 'cat "$R.game"').splitlines() if line.startswith("arg ")]
-        self.assertIn("--fullscreen", args)
         self.assertIn("--widescreen", args)
 
     def test_verify_with_the_runs_discs(self):
@@ -520,9 +525,10 @@ class SaturnLauncher(LinuxLauncher):
     def test_pages(self):
         self.discs("pages")
         self.sh("pages", '"$D/$P" setup "$D/Diver (Disc 1).iso" --no-shortcut; "$D/$P" --screenshot "$T/shot"')
-        # (no Graphics tab: a Saturn game's Scaling is on Display, as in its own menu)
+        # (a Graphics tab for the Scaling filter, as in the game's own menu; no Audio, Interface or Accessibility tab)
         self.assertEqual(self.sh("pages", 'ls "$T" | grep "^shot-" | sort').split(),
-                         ["shot-build.png", "shot-controls.png", "shot-display.png", "shot-gameplay.png", "shot-home.png"])
+                         ["shot-build.png", "shot-controls.png", "shot-display.png", "shot-gameplay.png", "shot-graphics.png",
+                          "shot-home.png"])
 
 
 for name in [n for n in vars(LinuxLauncher) if n.startswith("test_")]:

@@ -3,16 +3,17 @@
 Part of [Virtual On: Cyber Troopers Recomp](../README.md).
 
 Experimental, and off unless asked for. The game draws its fights at 30 pictures a second, as it did
-on the Saturn. Turn on Smooth motion on the launcher's Display page or the Display page of the menu
-that Esc opens, or start the game with `--features smooth_motion=1`. The game then draws a picture
-between each two of its own, so the robots, their shots, the camera and the floor move 60 times a
-second. `smooth_motion=2` draws three in between, for 120 a second on a screen of 120 Hz or more:
+on the Saturn. Choose Frame rate's 60 fps on the Display tab of the launcher, of the menu that Esc
+opens or of RecompLauncher, or start the game with `--features smooth_motion=1`. The game then draws
+a picture between each two of its own, so the robots, their shots, the camera and the floor move 60
+times a second. `smooth_motion=2` (120 fps) draws three in between, for 120 a second on a screen of
+120 Hz or more:
 
 ```sh
 python tools/dev.py run -- --features smooth_motion=2
 ```
 
-To see it working, turn on the FPS counter on the same Display page (or add `fps_counter=1` to the
+To see it working, turn on the FPS counter on the Interface tab (or add `fps_counter=1` to the
 features). NEW, the third of its rates, counts the pictures that were new: 30 a second in a fight with
 smooth motion off, 60 or 120 with it.
 
